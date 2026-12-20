@@ -1,4 +1,4 @@
-import { HashRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/AppShell'
 import { Dashboard } from './pages/Dashboard'
 import { Products } from './pages/Products'
@@ -6,7 +6,7 @@ import { Settings } from './pages/Settings'
 
 export default function App() {
   return (
-    <HashRouter>
+    <MemoryRouter>
       <Routes>
         <Route element={<AppShell />}>
           <Route path="/" element={<Dashboard />} />
@@ -14,6 +14,6 @@ export default function App() {
           <Route path="/settings" element={<Settings />} />
         </Route>
       </Routes>
-    </HashRouter>
+    </MemoryRouter>
   )
 }
