@@ -3,3 +3,7 @@
 @font-face { font-family: 'Brandon Text'; src: url('../assets/fonts/Brandon-Regular.otf') format('opentype'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Brandon Text'; src: url('../assets/fonts/Brandon-Medium.otf') format('opentype'); font-weight: 500; font-display: swap; }
 @font-face { font-family: 'Brandon Text'; src: url('../assets/fonts/Brandon-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Brandon Grotesque'; src: url('../assets/fonts/Brandon-Light.otf') format('opentype'); font-weight: 300; font-display: swap; }
+@font-face { font-family: 'Brandon Grotesque'; src: url('../assets/fonts/Brandon-Regular.otf') format('opentype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Brandon Grotesque'; src: url('../assets/fonts/Brandon-Medium.otf') format('opentype'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Brandon Grotesque'; src: url('../assets/fonts/Brandon-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }

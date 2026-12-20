@@ -12,7 +12,7 @@ import { Carousel } from './Carousel'
 import { Highlights } from './Highlights'
 
 /*
- * The public Digital Product Passport page, drawn at full size
+ * The public Digital Product Passport page ("Layout 1"), drawn at full size
  * (desktop 1170px, mobile 390px) and scaled down by <PreviewFrame>.
  */
 const envIcons = { security: SecurityCheckIcon, cloudDown: CloudDownloadIcon, recycle3: Recycle03Icon, telescope: Telescope01Icon, recycle2: Recycle02Icon, cloud: CloudIcon }
@@ -48,17 +48,8 @@ export function PublicPassport({ product, layout, device }: Props) {
         <span className={`${centred ? 'absolute right-4' : 'ml-auto'} inline-flex items-center gap-1 text-[14px] text-[#0f182a]`}>Eng <Icon icon={ArrowDown01Icon} /></span>
       </div>
 
-      {/* hero (layout 2 puts the image next to the intro on desktop) */}
-      {layout.variant === 'layout2' && !mobile ? (
-        <div className="grid grid-cols-2 items-stretch">
-          <Carousel images={layout.images} autoScroll={layout.autoScroll} height={260} />
-          <div className="flex flex-col justify-center gap-2 px-8">
-            <Intro product={product} />
-          </div>
-        </div>
-      ) : (
-        <Carousel images={layout.images} autoScroll={layout.autoScroll} height={mobile ? 150 : 212} />
-      )}
+      {/* hero */}
+      <Carousel images={layout.images} autoScroll={layout.autoScroll} height={mobile ? 150 : 212} />
 
       {/* tabs */}
       <div className="relative flex justify-center border-b border-[var(--border-default)]">
@@ -75,7 +66,7 @@ export function PublicPassport({ product, layout, device }: Props) {
         {tab === 'overview' ? (
           <motion.div key="ov" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="flex flex-col">
             <div className="flex flex-col gap-4 px-4 py-4">
-              {!(layout.variant === 'layout2' && !mobile) && <Intro product={product} />}
+              <Intro product={product} />
 
               <div className="flex flex-col gap-4">
                 <h3 className="text-[16px] font-medium leading-[24px]">Product Identification</h3>

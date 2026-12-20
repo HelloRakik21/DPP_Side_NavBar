@@ -32,6 +32,7 @@ export const highlightFields = [
 
 export const fonts = [
   { value: 'Brandon Text', label: 'Brandon Text' },
+  { value: 'Brandon Grotesque', label: 'Brandon Grotesque' },
   { value: 'Inter', label: 'Inter' },
   { value: 'Roboto', label: 'Roboto' },
   { value: 'Open Sans', label: 'Open Sans' },
