@@ -19,8 +19,8 @@ function useOutside(ref: React.RefObject<HTMLElement | null>, onOut: () => void)
 const panel = 'absolute left-0 right-0 top-full z-30 mt-1 overflow-hidden rounded-md border border-line bg-surface shadow-lg'
 
 // Figma single select ("Font"): field with arrow-down-01.
-export function Select({ label, value, options, onChange, placeholder = 'Select' }: {
-  label?: string; value: string; options: SelectOption[]; onChange: (v: string) => void; placeholder?: string
+export function Select({ label, value, options, onChange, placeholder = 'Select', required, disabled }: {
+  label?: string; value: string; options: SelectOption[]; onChange: (v: string) => void; placeholder?: string; required?: boolean; disabled?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -29,15 +29,15 @@ export function Select({ label, value, options, onChange, placeholder = 'Select'
   const current = options.find((o) => o.value === value)
   return (
     <div ref={ref} className="relative flex w-full flex-col gap-2">
-      {label && <FieldLabel htmlFor={id}>{label}</FieldLabel>}
-      <button id={id} type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((o) => !o)}
-        className={cn(fieldBox, 'cursor-pointer text-left', open && 'border-primary ring-3 ring-primary/15')}>
+      {label && <FieldLabel htmlFor={id} required={required}>{label}</FieldLabel>}
+      <button id={id} type="button" aria-haspopup="listbox" aria-expanded={open} disabled={disabled} onClick={() => setOpen((o) => !o)}
+        className={cn(fieldBox, 'cursor-pointer text-left disabled:cursor-not-allowed disabled:opacity-60', open && 'border-primary ring-3 ring-primary/15')}>
         <span className={cn('flex-1 truncate', !current && 'text-muted')}>{current?.label ?? placeholder}</span>
         <motion.span animate={{ rotate: open ? 180 : 0 }} className="text-ink"><Icon icon={ArrowDown01Icon} /></motion.span>
       </button>
       <AnimatePresence>
         {open && (
-          <motion.ul role="listbox" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.14 }} className={cn(panel, 'py-1')}>
+          <motion.ul role="listbox" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.14 }} className={cn(panel, 'max-h-64 overflow-auto py-1')}>
             {options.map((o) => (
               <li key={o.value} role="option" aria-selected={o.value === value}>
                 <button type="button" onClick={() => { onChange(o.value); setOpen(false) }}

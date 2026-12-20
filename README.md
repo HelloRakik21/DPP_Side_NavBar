@@ -21,3 +21,12 @@ npm run dev
 | `src/features/passport/preview/` | Public passport page and the scaled desktop/mobile preview |
 
 Icons are Hugeicons (`@hugeicons/core-free-icons`), the same set used in Figma.
+
+## Panels and routes (hash router)
+
+- REO (`/reo/...`): Dashboard, Passport Inventory (Products, Passports), product set-up `/reo/products/:id?step=fields|id|credentials|lifecycle|data|layout`, full passport `/reo/products/:id/passport`.
+- CAM (`/cam/...`): Template list, template editor `/cam/templates/:id` with versions (Draft editable; Published and Superseded read-only).
+- Switch panels from the profile menu at the bottom of the side navigation.
+
+Reusable pieces in `src/components/ui`: DataTable, TableToolbar (SearchInput, FilterButton, ViewButton), Pagination, RowsPerPage, Menu (with sub menu), Tabs, Alert, Drawer, Modal, Toast, Tooltip, StatusBadge, Donut, EmptyState.
+Data lives in `src/features/app/store.ts` (zustand, saved in the browser).

@@ -8,11 +8,13 @@ import { cn } from '../../lib/cn'
  *  secondary – Neutral/100 fill
  *  nav       – full-width side navigation item (outline, or primary when active)
  */
-type Variant = 'primary' | 'outline' | 'secondary' | 'ghost'
+type Variant = 'primary' | 'accent' | 'danger' | 'outline' | 'secondary' | 'ghost'
 type Size = 'sm' | 'md' | 'nav'
 
 const variants: Record<Variant, string> = {
   primary: 'bg-primary text-white hover:bg-[#02599f] disabled:bg-primary-400 disabled:opacity-100',
+  accent: 'bg-[#259afb] text-white hover:bg-[#1588e8] disabled:bg-[#b9dffd]', // live REO primary actions
+  danger: 'bg-[#d72b2b] text-white hover:bg-[#b91c1c]',
   outline: 'bg-surface text-ink border border-line hover:bg-neutral-1',
   secondary: 'bg-neutral-1 text-ink hover:bg-[#e6ebf1]',
   ghost: 'text-ink hover:bg-neutral-1',
@@ -38,7 +40,7 @@ export function Button({ variant = 'outline', size = 'sm', iconLeft, iconRight, 
       disabled={disabled}
       className={cn(
         'inline-flex items-center justify-center gap-1 rounded-md text-sm font-medium leading-6 transition-colors cursor-pointer',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50',
         variants[variant], sizes[size], className,
       )}
       {...rest}

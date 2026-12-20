@@ -41,3 +41,14 @@ export function RadioOption({ name, checked, label, onSelect, children }: { name
     </label>
   )
 }
+
+// Selectable bordered card with a radio dot (choose a schema, choose a credential).
+export function RadioCard({ checked, onSelect, children }: { checked: boolean; onSelect: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" role="radio" aria-checked={checked} onClick={onSelect}
+      className={cn('flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors', checked ? 'border-primary bg-[#f2f9ff]' : 'border-line hover:bg-neutral-1')}>
+      <span className="mt-0.5"><RadioDot checked={checked} /></span>
+      {children}
+    </button>
+  )
+}
