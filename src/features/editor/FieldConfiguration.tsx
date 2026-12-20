@@ -5,7 +5,7 @@ import { AnimatePresence, motion, Reorder, useDragControls } from 'framer-motion
 import { useMemo, useRef, useState } from 'react'
 import { RowMenuTrigger } from '../../pages/Products'
 import {
-  Badge, Button, Card, DataTable, Drawer, EmptyState, FilterButton, Icon, IconBadge, Menu, Modal, Pagination, RadioCard, RowsPerPage, SearchEmptyIcon, SearchInput, StatusBadge, Tabs, ViewButton, serial, useOutside, useToast, type Column, type MenuItem,
+  Badge, Button, Card, DataTable, Drawer, EmptyState, FilterButton, Icon, IconBadge, Menu, Modal, Pagination, RadioCard, RowsPerPage, SearchEmptyIcon, blankClick, SearchInput, StatusBadge, Tabs, ViewButton, serial, useOutside, useToast, type Column, type MenuItem,
 } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { newId, type FieldDef, type Section, type SubSection } from '../app/schema'
@@ -136,7 +136,7 @@ function SubCard({ owner, sections, section, sub, mode, readOnly, open, onToggle
   return (
     <Reorder.Item value={sub.id} dragListener={false} dragControls={drag} layout="position" transition={{ type: 'spring', stiffness: 400, damping: 36 }}
       className="rounded-lg border border-line bg-surface" whileDrag={{ scale: 1.01, boxShadow: '0 12px 24px -8px rgb(15 23 42 / 0.18)' }}>
-      <div className="flex items-start gap-2 p-4">
+      <div className="flex cursor-pointer items-start gap-2 rounded-lg p-4" onClick={blankClick(onToggle)}>
         {mode === 'product' && !readOnly && (
           <button type="button" aria-label="Drag to reorder" onPointerDown={(e) => drag.start(e)} className="mt-0.5 cursor-grab touch-none rounded text-neutral-400 hover:text-ink active:cursor-grabbing"><Icon icon={DragDropVerticalIcon} /></button>
         )}

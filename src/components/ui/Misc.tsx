@@ -67,3 +67,16 @@ export function SearchEmptyIcon() {
     </svg>
   )
 }
+
+/*
+ * Click handler for an expandable card's header: a click on empty space or the title toggles it,
+ * while buttons, inputs, links and menus inside the header keep their own action.
+ */
+export function blankClick(fn: () => void) {
+  return (e: React.MouseEvent) => {
+    const t = e.target as HTMLElement
+    if (t.closest('button, a, input, textarea, select, label, [role="menu"], [role="listbox"], [role="dialog"]')) return
+    if (window.getSelection()?.toString()) return // let people select the title text
+    fn()
+  }
+}
