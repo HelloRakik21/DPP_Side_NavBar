@@ -1,37 +1,51 @@
 import { motion, type HTMLMotionProps } from 'framer-motion'
 import { cn } from '../../lib/cn'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
-type Size = 'sm' | 'md'
+/*
+ * Figma "Button" (shadcn based). Variants seen in the DPP file:
+ *  primary   – Brand_Primary/800 fill, white text (disabled: Brand_Primary/400)
+ *  outline   – white fill, Border/default
+ *  secondary – Neutral/100 fill
+ *  nav       – full-width side navigation item (outline, or primary when active)
+ */
+type Variant = 'primary' | 'outline' | 'secondary' | 'ghost'
+type Size = 'sm' | 'md' | 'nav'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-primary text-white hover:bg-primary-hover',
-  secondary: 'bg-surface text-text border border-border hover:bg-bg',
-  ghost: 'text-muted hover:bg-bg hover:text-text',
-  danger: 'bg-danger text-white hover:opacity-90',
+  primary: 'bg-primary text-white hover:bg-[#02599f] disabled:bg-primary-400 disabled:opacity-100',
+  outline: 'bg-surface text-ink border border-line hover:bg-neutral-1',
+  secondary: 'bg-neutral-1 text-ink hover:bg-[#e6ebf1]',
+  ghost: 'text-ink hover:bg-neutral-1',
 }
-const sizes: Record<Size, string> = { sm: 'h-8 px-3 text-sm', md: 'h-10 px-4 text-sm' }
+const sizes: Record<Size, string> = {
+  sm: 'min-w-16 px-2 py-1.5',
+  md: 'min-w-20 px-3 py-2',
+  nav: 'w-full justify-start px-3 py-2',
+}
 
 export interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'> {
-  children?: React.ReactNode
   variant?: Variant
   size?: Size
-  icon?: React.ReactNode
+  iconLeft?: React.ReactNode
+  iconRight?: React.ReactNode
+  children?: React.ReactNode
 }
 
-export function Button({ variant = 'primary', size = 'md', icon, className, children, ...rest }: ButtonProps) {
+export function Button({ variant = 'outline', size = 'sm', iconLeft, iconRight, className, children, disabled, ...rest }: ButtonProps) {
   return (
     <motion.button
-      whileTap={{ scale: 0.97 }}
+      whileTap={disabled ? undefined : { scale: 0.97 }}
+      disabled={disabled}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:pointer-events-none',
+        'inline-flex items-center justify-center gap-1 rounded-md text-sm font-medium leading-6 transition-colors cursor-pointer',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed',
         variants[variant], sizes[size], className,
       )}
       {...rest}
     >
-      {icon}
-      {children}
+      {iconLeft}
+      {children !== undefined && <span className="px-1">{children}</span>}
+      {iconRight}
     </motion.button>
   )
 }

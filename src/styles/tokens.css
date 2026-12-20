@@ -1,31 +1,58 @@
 /*
- * Design tokens — the single place to map the product design system.
- * Values below are neutral placeholders; replace them with the Figma
- * design-system values (colors, radius, spacing, type, motion).
+ * Design tokens copied from the DPP Figma file (variables of the
+ * "Layout & Preview" screens). Names follow the Figma variable names.
  */
 :root {
-  --color-bg: #f6f7f9;
-  --color-surface: #ffffff;
-  --color-border: #e4e7ec;
-  --color-text: #101828;
-  --color-text-muted: #667085;
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-primary-soft: #eff4ff;
-  --color-success: #12b76a;
-  --color-warning: #f79009;
-  --color-danger: #f04438;
+  /* Brand */
+  --brand-primary: #036abe;          /* Brand_Primary/800 (Default), Components/Action-primary */
+  --brand-primary-600: #249afb;
+  --brand-primary-400: #96cefd;      /* disabled primary */
+  --brand-indigo: #6366f1;
+  --brand-indigo-50: #eef2ff;
+  --dpp-core-dark: #011d33;
 
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* Text */
+  --text-heading: #020618;
+  --text-primary: #0f182a;           /* Text/Primary, on-surface-white-body */
+  --text-secondary: #64748b;         /* Text/body_secondary, placeholder */
+  --text-secondary-light: #475569;
+  --text-secondary-dark: #334155;
+  --text-on-primary: #ffffff;
+  --text-public: #181818;
 
-  --sidenav-width: 248px;
-  --sidenav-width-collapsed: 72px;
-  --topbar-height: 60px;
+  /* Surface */
+  --surface-default: #ffffff;
+  --surface-muted: #f9fafb;
+  --surface-neutral-1: #f1f5f9;      /* Neutral/100 */
+  --surface-primary-1: #f2f9ff;
+  --surface-primary-3: #c8e6fe;
+  --page-bg: #f8fafc;                /* Slate/50 */
+
+  /* Border */
+  --border-default: #e2e8f0;
+  --border-error: #d72b2b;
+  --border-error-soft: #fdcbcb;      /* Error/200 */
+  --neutral-300: #cbd5e1;
+  --neutral-400: #94a3b8;
+
+  /* Icon */
+  --icon-default: #64748b;
+  --icon-primary: #036abe;
+
+  /* Status */
+  --red-500: #ea4949;
+  --green-600: #1daf10;
+
+  /* Radius */
+  --radius-base: 4px;
+  --radius-md: 6px;                  /* calc(var(--radius) - 2px) */
+  --radius: 8px;
+  --radius-full: 9999px;
+
+  /* Effects */
+  --shadow-sm: 0 1px 2px 0 #0206180d;
+  --shadow-lg: 0 4px 6px -4px #0000001a, 0 10px 15px -3px #0000001a;
 
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-
-  --motion-fast: 0.15;
-  --motion-base: 0.22;
+  --font-public: 'Brandon Text', 'Inter', system-ui, sans-serif;
 }

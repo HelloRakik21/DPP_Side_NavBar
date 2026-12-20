@@ -1,14 +1,12 @@
 import { cn } from '../../lib/cn'
 
-type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger'
+// Figma "Badge": Brand_Indigo/50 fill, Indigo text, xs semibold, full radius.
+type Tone = 'indigo' | 'neutral'
 const tones: Record<Tone, string> = {
-  neutral: 'bg-bg text-muted',
-  primary: 'bg-primary-soft text-primary',
-  success: 'bg-success/10 text-success',
-  warning: 'bg-warning/10 text-warning',
-  danger: 'bg-danger/10 text-danger',
+  indigo: 'bg-indigo-50 text-indigo',
+  neutral: 'bg-neutral-1 text-ink',
 }
 
-export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: React.ReactNode }) {
-  return <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium', tones[tone])}>{children}</span>
+export function Badge({ tone = 'indigo', className, children }: { tone?: Tone; className?: string; children: React.ReactNode }) {
+  return <span className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold leading-[14.5px] whitespace-nowrap', tones[tone], className)}>{children}</span>
 }
