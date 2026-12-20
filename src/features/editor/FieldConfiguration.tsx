@@ -1,5 +1,5 @@
 import {
-  AddSquareIcon, Alert02Icon, ArrowDown01Icon, Copy01Icon, Delete02Icon, DragDropVerticalIcon, Edit02Icon, Link01Icon, MoreVerticalIcon, ArrowAllDirectionIcon, PlusSignIcon, Search01Icon, Unlink02Icon,
+  AddSquareIcon, Alert02Icon, ArrowDown01Icon, Copy01Icon, Delete02Icon, DragDropVerticalIcon, Edit02Icon, Link01Icon, MoreVerticalIcon, ArrowAllDirectionIcon, PlusSignIcon, Search01Icon,
 } from '@hugeicons/core-free-icons'
 import { AnimatePresence, motion, Reorder, useDragControls } from 'framer-motion'
 import { useMemo, useRef, useState } from 'react'
@@ -109,7 +109,7 @@ function MoveMenu({ sections, current, disabled, onPick }: { sections: Section[]
 }
 
 /*
- * One sub-section card. Schema-bound (badge) cards: Move, chevron, kebab with Unbind.
+ * One sub-section card. Schema-bound (badge) cards: Move, chevron, kebab with Remove.
  * Custom cards: Add field, Move, chevron, kebab with Edit / Duplicate / Delete. Pencil renames either.
  */
 function SubCard({ owner, sections, section, sub, mode, readOnly, open, onToggle, onAddField, onEditField, onDuplicated }: {
@@ -122,6 +122,7 @@ function SubCard({ owner, sections, section, sub, mode, readOnly, open, onToggle
   const [renaming, setRenaming] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const custom = !sub.schema
+  const pinned = sub.kind === 'custom' // "Custom field" card: filled from the top "Add custom field" button
   const mandatory = sub.fields.filter((f) => f.mandatory).length
   const rename = (title: string) => { setSchema(owner, schema(owner).map((sec) => sec.id !== section.id ? sec : { ...sec, subs: sec.subs.map((x) => (x.id === sub.id ? { ...x, title } : x)) })); toast(`"${title}" has been updated successfully.`) }
   const remove = (verb: string) => { setSchema(owner, schema(owner).map((sec) => sec.id !== section.id ? sec : { ...sec, subs: sec.subs.filter((x) => x.id !== sub.id) })); toast(`"${sub.title}" has been ${verb} successfully.`) }
@@ -131,7 +132,7 @@ function SubCard({ owner, sections, section, sub, mode, readOnly, open, onToggle
         { label: 'Duplicate', icon: Copy01Icon, disabled: readOnly, onSelect: () => { const id = duplicateSub(owner, sub.id); if (id) { onDuplicated(id); toast(`"${sub.title}" has been duplicated successfully.`) } } },
         { label: 'Delete', icon: Delete02Icon, danger: true, disabled: readOnly, onSelect: () => setConfirm(true) },
       ]
-    : [{ label: 'Unbind', icon: Unlink02Icon, disabled: readOnly, onSelect: () => remove('unbound') }]
+    : [{ label: 'Remove', icon: Delete02Icon, danger: true, disabled: readOnly, onSelect: () => remove('removed') }]
   return (
     <Reorder.Item value={sub.id} dragListener={false} dragControls={drag} layout="position" transition={{ type: 'spring', stiffness: 400, damping: 36 }}
       className="rounded-lg border border-line bg-surface" whileDrag={{ scale: 1.01, boxShadow: '0 12px 24px -8px rgb(15 23 42 / 0.18)' }}>
@@ -142,14 +143,14 @@ function SubCard({ owner, sections, section, sub, mode, readOnly, open, onToggle
         <div className="flex flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className={cn('font-medium text-heading', mode === 'template' ? 'text-lg' : 'text-base')}>{sub.title}</h3>
-            {!readOnly && <button type="button" onClick={() => setRenaming(true)} aria-label="Rename sub-section" className="grid size-7 place-items-center rounded-full bg-neutral-1 text-ink hover:bg-[#e6ebf1]"><Icon icon={Edit02Icon} size={16} /></button>}
+            {!readOnly && !pinned && <button type="button" onClick={() => setRenaming(true)} aria-label="Rename sub-section" className="grid size-7 place-items-center rounded-full bg-neutral-1 text-ink hover:bg-[#e6ebf1]"><Icon icon={Edit02Icon} size={16} /></button>}
             {sub.schema && <Badge>{sub.schema}</Badge>}
             {sub.version && <Badge tone="blue">{sub.version}</Badge>}
           </div>
           {!open && mode === 'product' && <p className="text-sm text-muted">{sub.fields.length} fields - {mandatory} Mandatory</p>}
         </div>
         <div className="flex items-center gap-2">
-          {custom && <Button variant="outline" size="md" disabled={readOnly} iconLeft={<Icon icon={PlusSignIcon} />} onClick={onAddField}>Add field</Button>}
+          {custom && !pinned && <Button variant="outline" size="md" disabled={readOnly} iconLeft={<Icon icon={PlusSignIcon} />} onClick={onAddField}>Add field</Button>}
           <MoveMenu sections={sections} current={section.id} disabled={readOnly} onPick={(to) => { moveSubTo(owner, sub.id, to.id); toast(`"${sub.title}" has been moved to ${to.title}.`) }} />
           <button type="button" onClick={onToggle} aria-expanded={open} aria-label={open ? 'Collapse' : 'Expand'} className="grid size-10 place-items-center rounded-md border border-line bg-surface text-ink hover:bg-neutral-1">
             <motion.span animate={{ rotate: open ? 180 : 0 }} className="inline-flex"><Icon icon={ArrowDown01Icon} /></motion.span>

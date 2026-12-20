@@ -22,7 +22,8 @@ export interface FieldDef {
 export const accessLevels = ['Authority only', 'Legitimate interest model', 'Legitimate interest unit', 'Public'] as const
 export type AccessLevel = (typeof accessLevels)[number]
 // A sub-section with a schema badge comes from a bound schema; one without is a custom sub-section.
-export interface SubSection { id: string; title: string; schema?: string; version?: string; fields: FieldDef[] }
+// kind 'custom' = the section's "Custom field" card that "Add custom field" fills; it always sits at the top.
+export interface SubSection { id: string; title: string; schema?: string; version?: string; kind?: 'custom'; fields: FieldDef[] }
 export interface Section { id: string; title: string; icon: SectionIcon; subs: SubSection[] }
 export type SectionIcon = 'grid' | 'leaf' | 'gear' | 'info' | 'layers' | 'route' | 'loop' | 'badge' | 'gauge'
 

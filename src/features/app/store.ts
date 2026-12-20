@@ -199,7 +199,7 @@ export const useApp = create<AppState>()(
 
       setConfig: (owner, patch) => owner.startsWith('tpl') ? get().updateTemplate(owner, patch) : get().updateProduct(owner, patch),
       schema: (owner) => get().schemas[owner] ?? defaultSchema(owner),
-      setSchema: (owner, sch) => set((s) => ({ schemas: { ...s.schemas, [owner]: sch } })),
+      setSchema: (owner, sch) => set((s) => ({ schemas: { ...s.schemas, [owner]: pinCustom(sch) } })),
       addSection: (owner, title) => get().setSchema(owner, [...get().schema(owner), { id: newId('sec'), title, icon: 'grid', subs: [{ id: newId('sub'), title, fields: [] }] }]),
       addSub: (owner, sectionId, title) => get().setSchema(owner, get().schema(owner).map((sec) => sec.id === sectionId ? { ...sec, subs: [...sec.subs, { id: newId('sub'), title, fields: [] }] } : sec)),
       saveField: (owner, subId, field) => get().setSchema(owner, mapSubs(get().schema(owner), (sub) => sub.id !== subId ? sub : {
@@ -236,7 +236,7 @@ export const useApp = create<AppState>()(
           const names = new Set(sec.subs.map((x) => x.title))
           let title = `${src.title} copy`
           for (let k = 2; names.has(title); k++) title = `${src.title} copy ${k}`
-          const copy: SubSection = { ...src, id, title, fields: src.fields.map((f) => ({ ...f, id: newId('fld'), bind: undefined })) }
+          const copy: SubSection = { ...src, id, title, kind: undefined, fields: src.fields.map((f) => ({ ...f, id: newId('fld'), bind: undefined })) }
           return { ...sec, subs: [...sec.subs.slice(0, i + 1), copy, ...sec.subs.slice(i + 1)] }
         }))
         return found ? id : undefined
@@ -244,9 +244,9 @@ export const useApp = create<AppState>()(
       // "Add custom field" with no sub-section picked: goes into the section's "Custom field" sub-section, made on first use.
       saveCustomField: (owner, sectionId, field) => {
         const sec = get().schema(owner).find((x) => x.id === sectionId)
-        let sub = sec?.subs.find((x) => !x.schema && x.title === 'Custom field')
+        let sub = sec?.subs.find((x) => x.kind === 'custom')
         if (!sub) {
-          sub = { id: newId('sub'), title: 'Custom field', fields: [] }
+          sub = { id: newId('sub'), title: 'Custom field', kind: 'custom', fields: [] }
           const made = sub
           get().setSchema(owner, get().schema(owner).map((x) => (x.id === sectionId ? { ...x, subs: [made, ...x.subs] } : x)))
         }
@@ -258,5 +258,15 @@ export const useApp = create<AppState>()(
     { name: 'dpp-app-v2' },
   ),
 )
+
+// Keep each section's "Custom field" card first; if a move brings a second one in, merge their fields.
+function pinCustom(sch: Section[]): Section[] {
+  return sch.map((sec) => {
+    const pinned = sec.subs.filter((x) => x.kind === 'custom')
+    if (!pinned.length || (pinned.length === 1 && sec.subs[0] === pinned[0])) return sec
+    const merged: SubSection = { ...pinned[0], fields: pinned.flatMap((x) => x.fields) }
+    return { ...sec, subs: [merged, ...sec.subs.filter((x) => x.kind !== 'custom')] }
+  })
+}
 
 export const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
