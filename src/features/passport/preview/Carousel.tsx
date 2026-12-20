@@ -20,7 +20,7 @@ export function Carousel({ images, autoScroll, height }: { images: ProductImage[
           {n ? (
             <motion.img key={images[idx].id} src={images[idx].src} alt="" draggable={false}
               initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.35, ease: 'easeOut' }}
-              className="absolute left-1/2 top-0 h-full -translate-x-1/2 object-contain" style={{ width: height * 1.83 }} />
+              className="absolute left-1/2 top-0 h-full -translate-x-1/2 object-cover" style={{ width: height * 1.83 }} />
           ) : (
             <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid h-full place-items-center text-[14px] text-[#475569]">Product image</motion.div>
           )}
