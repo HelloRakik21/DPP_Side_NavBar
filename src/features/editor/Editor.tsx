@@ -10,7 +10,7 @@ import { LayoutPreview } from '../passport/steps/LayoutPreview'
 import { usePassport, type StepId } from '../passport/store'
 import { AddData } from './AddData'
 import { Credentials } from './Credentials'
-import { FieldConfiguration } from './FieldConfiguration'
+import { EmptySubsDialog, FieldConfiguration, emptySubs } from './FieldConfiguration'
 import { IdScheme } from './IdScheme'
 import { Lifecycle } from './Lifecycle'
 import { VersionBar } from './VersionBar'
@@ -29,6 +29,16 @@ function useStep() {
   const [params, setParams] = useSearchParams()
   const step = (steps.find((s) => s.id === params.get('step'))?.id ?? 'fields') as StepId
   return [step, (s: StepId) => setParams({ step: s }, { replace: true })] as const
+}
+
+// Next from Field Configuration: warn first when a sub-section has no fields (Figma "Empty sub-sections warning").
+function useEmptyGuard(owner: string, active: boolean) {
+  const sections = useSchema(owner)
+  const [pending, setPending] = useState<null | (() => void)>(null)
+  const items = useMemo(() => emptySubs(sections), [sections])
+  const guard = (next: () => void) => (active && items.length ? setPending(() => next) : next())
+  const dialog = <EmptySubsDialog noun={owner.startsWith('tpl') ? 'template' : 'passport'} open={!!pending} items={items} onBack={() => setPending(null)} onContinue={() => { const go = pending; setPending(null); go?.() }} />
+  return { guard, dialog }
 }
 
 // Steps body shared by templates and products. `owner` is the template or product id.
@@ -98,6 +108,7 @@ function ProductEditorInner({ product }: { product: Product }) {
   const index = steps.findIndex((s) => s.id === step)
   const last = index === steps.length - 1
   useHydratePreview(product.id, product.name, product.category, product.values)
+  const empty = useEmptyGuard(product.id, step === 'fields')
 
   return (
     <Frame step={step} setStep={setStep}
@@ -107,12 +118,13 @@ function ProductEditorInner({ product }: { product: Product }) {
           <Button variant="outline" size="md" onClick={() => (index === 0 ? setConfirm(true) : setStep(steps[index - 1].id))}>{index === 0 ? 'Cancel' : 'Back'}</Button>
           <Button variant="secondary" size="md" onClick={() => toast('Saved as draft')}>Save as draft</Button>
           <Button variant="accent" size="md"
-            onClick={() => { if (!last) return setStep(steps[index + 1].id); publishProduct(product.id); toast('Passport published'); navigate('/reo/products') }}>{last ? 'Update' : 'Next'}</Button>
+            onClick={() => { if (!last) return empty.guard(() => setStep(steps[index + 1].id)); publishProduct(product.id); toast('Passport published'); navigate('/reo/products') }}>{last ? 'Update' : 'Next'}</Button>
         </>} />}>
       <StepBody step={step} owner={product.id} config={product} title={product.name} readOnly={false} setStep={setStep}
         subjects={products.slice(0, 50).map((p) => ({ value: p.id, label: p.name }))} onSubject={(id) => navigate(`/reo/products/${id}?step=id`)} />
       <Modal open={confirm} onClose={() => setConfirm(false)} title="Discard changes?" description="You will go back to the product list. Changes already made stay saved as a draft."
         footer={<><Button variant="outline" onClick={() => setConfirm(false)}>Keep editing</Button><Button variant="primary" onClick={() => navigate('/reo/products')}>Leave</Button></>} />
+      {empty.dialog}
     </Frame>
   )
 }
@@ -147,6 +159,7 @@ function TemplateEditorInner({ template }: { template: Template }) {
   const last = index === steps.length - 1
   useHydratePreview(template.id, template.name, template.industry, template.values)
   useEffect(() => setHideOld(false), [viewing])
+  const empty = useEmptyGuard(template.id, step === 'fields' && !readOnly)
 
   const edit = () => { startDraft(template.id); const top = (template.versions[0]?.n ?? 0); setViewing(draft ? draft.n : top + (template.versions.length ? 1 : 2)); toast('Draft created') }
   const updateSchema = () => {
@@ -160,7 +173,7 @@ function TemplateEditorInner({ template }: { template: Template }) {
     : <>
       <Button variant="outline" size="md" onClick={() => setConfirm(true)}>Cancel</Button>
       <Button variant="secondary" size="md" disabled={readOnly} onClick={() => toast(`Draft v${version.n} saved`)}>Save as draft</Button>
-      <Button variant="primary" size="md" disabled={readOnly && last} onClick={() => (last ? publish() : setStep(steps[index + 1].id))}>{last ? `Publish v${version.n}` : 'Next'}</Button>
+      <Button variant="primary" size="md" disabled={readOnly && last} onClick={() => (last ? publish() : empty.guard(() => setStep(steps[index + 1].id)))}>{last ? `Publish v${version.n}` : 'Next'}</Button>
     </>
 
   const banners = (
@@ -195,6 +208,7 @@ function TemplateEditorInner({ template }: { template: Template }) {
       </Modal>
       <Modal open={confirm} onClose={() => setConfirm(false)} title="Leave this template?" description="Your draft stays saved. You can continue editing it from the template list."
         footer={<><Button variant="outline" onClick={() => setConfirm(false)}>Keep editing</Button><Button variant="primary" onClick={() => navigate('/cam/templates')}>Leave</Button></>} />
+      {empty.dialog}
     </Frame>
   )
 }

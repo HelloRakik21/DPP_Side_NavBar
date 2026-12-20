@@ -37,10 +37,15 @@ export function IconBadge({ icon, size = 40, tone = 'blue', className }: { icon:
 }
 
 // Empty state: bold title, muted text, optional action. Fades in.
-export function EmptyState({ title, text, action, className }: { title: string; text?: string; action?: React.ReactNode; className?: string }) {
+export function EmptyState({ title, text, action, className, icon, quiet }: {
+  title: string; text?: string; action?: React.ReactNode; className?: string
+  icon?: React.ReactNode // e.g. <SearchEmptyIcon />
+  quiet?: boolean // Figma "no data" style: regular muted title instead of semibold
+}) {
   return (
     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={cn('flex flex-col items-center justify-center gap-2 rounded-lg border border-line bg-surface px-6 py-12 text-center', className)}>
-      <p className="text-base font-semibold text-ink">{title}</p>
+      {icon && <div className="mb-1">{icon}</div>}
+      <p className={quiet ? 'text-sm leading-6 text-muted' : 'text-base font-semibold text-ink'}>{title}</p>
       {text && <p className="max-w-[440px] text-sm leading-6 text-muted">{text}</p>}
       {action && <div className="mt-2">{action}</div>}
     </motion.div>
@@ -50,4 +55,15 @@ export function EmptyState({ title, text, action, className }: { title: string; 
 // White bordered card used for page blocks.
 export function Card({ className, children }: { className?: string; children: React.ReactNode }) {
   return <div className={cn('rounded-lg border border-line bg-surface', className)}>{children}</div>
+}
+
+// Figma empty-table illustration: grey card outline with a blue magnifier.
+export function SearchEmptyIcon() {
+  return (
+    <svg width="44" height="40" viewBox="0 0 44 40" fill="none" aria-hidden>
+      <rect x="1" y="1" width="40" height="28" rx="5" stroke="#cbd5e1" strokeWidth="1.5" fill="#f8fafc" />
+      <circle cx="24" cy="23" r="10" fill="#fff" stroke="#259afb" strokeWidth="2.5" />
+      <path d="M31.5 30.5 37 36" stroke="#259afb" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  )
 }

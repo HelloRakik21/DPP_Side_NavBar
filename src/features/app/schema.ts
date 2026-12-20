@@ -17,7 +17,11 @@ export interface FieldDef {
   unit: string
   bind?: IdentificationKey | 'images' // where the value shows on the public passport
   sample?: string // value already entered on the seeded products
+  access?: AccessLevel // who can read the value on the passport (default Authority only)
 }
+export const accessLevels = ['Authority only', 'Legitimate interest model', 'Legitimate interest unit', 'Public'] as const
+export type AccessLevel = (typeof accessLevels)[number]
+// A sub-section with a schema badge comes from a bound schema; one without is a custom sub-section.
 export interface SubSection { id: string; title: string; schema?: string; version?: string; fields: FieldDef[] }
 export interface Section { id: string; title: string; icon: SectionIcon; subs: SubSection[] }
 export type SectionIcon = 'grid' | 'leaf' | 'gear' | 'info' | 'layers' | 'route' | 'loop' | 'badge' | 'gauge'

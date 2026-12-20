@@ -1,11 +1,11 @@
 import {
-  AddSquareIcon, ArrowDown01Icon, ArrowUp01Icon, Delete02Icon, DragDropVerticalIcon, Edit02Icon, Link01Icon, MoreVerticalIcon, Move01Icon, PlusSignIcon,
+  AddSquareIcon, Alert02Icon, ArrowDown01Icon, Copy01Icon, Delete02Icon, DragDropVerticalIcon, Edit02Icon, Link01Icon, MoreVerticalIcon, ArrowAllDirectionIcon, PlusSignIcon, Search01Icon, Unlink02Icon,
 } from '@hugeicons/core-free-icons'
-import { AnimatePresence, motion } from 'framer-motion'
-import { useMemo, useState } from 'react'
+import { AnimatePresence, motion, Reorder, useDragControls } from 'framer-motion'
+import { useMemo, useRef, useState } from 'react'
 import { RowMenuTrigger } from '../../pages/Products'
 import {
-  Badge, Button, Card, DataTable, Drawer, EmptyState, FilterButton, Icon, IconBadge, Menu, Pagination, RadioCard, RowsPerPage, SearchInput, StatusBadge, Tabs, ViewButton, serial, useToast, type Column,
+  Badge, Button, Card, DataTable, Drawer, EmptyState, FilterButton, Icon, IconBadge, Menu, Modal, Pagination, RadioCard, RowsPerPage, SearchEmptyIcon, SearchInput, StatusBadge, Tabs, ViewButton, serial, useOutside, useToast, type Column, type MenuItem,
 } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { newId, type FieldDef, type Section, type SubSection } from '../app/schema'
@@ -59,8 +59,9 @@ function FieldsTable({ sub, mode, readOnly, onEdit, onDelete }: { sub: SubSectio
         </div>
         <ViewButton columns={[{ key: 'fieldType', label: 'Field type' }, { key: 'options', label: 'Options' }, { key: 'dataType', label: 'Data type' }, { key: 'dpp', label: 'For DPP' }, { key: 'unit', label: 'Unit' }]} hidden={hidden} onChange={setHidden} />
       </div>
-      <div className="px-4"><DataTable columns={columns.filter((c) => !hidden.includes(c.key))} rows={list.rows} rowKey={(f) => f.id} empty="No fields yet" /></div>
-      {mode === 'product' && (
+      <div className="px-4"><DataTable columns={columns.filter((c) => !hidden.includes(c.key))} rows={list.rows} rowKey={(f) => f.id}
+        empty={<span className="flex flex-col items-center gap-2 py-6"><SearchEmptyIcon /><span className="text-sm text-muted">{sub.fields.length ? 'No field matches your search' : "There's no data field"}</span></span>} /></div>
+      {mode === 'product' && list.total > 0 && (
         <div className="flex items-center justify-between gap-4 p-4">
           <p className="text-sm text-ink">Showing {list.from}-{list.to} of {list.total} items</p>
           <div className="flex items-center gap-4"><RowsPerPage value={list.pageSize} onChange={list.setPageSize} /><Pagination page={list.page} total={list.pages} onChange={list.setPage} /></div>
@@ -71,55 +72,124 @@ function FieldsTable({ sub, mode, readOnly, onEdit, onDelete }: { sub: SubSectio
   )
 }
 
-// One sub-section card: title, schema badges, Move / collapse / more, and its fields table when open.
-function SubCard({ owner, section, sub, index, mode, readOnly, open, onToggle, onAddField, onEditField }: {
-  owner: string; section: Section; sub: SubSection; index: number; mode: Mode; readOnly: boolean; open: boolean
-  onToggle: () => void; onAddField: () => void; onEditField: (f: FieldDef) => void
-}) {
-  const { moveSub, deleteField, setSchema, schema } = useApp()
-  const toast = useToast((s) => s.push)
-  const [renaming, setRenaming] = useState(false)
-  const mandatory = sub.fields.filter((f) => f.mandatory).length
-  const rename = (title: string) => setSchema(owner, schema(owner).map((sec) => sec.id !== section.id ? sec : { ...sec, subs: sec.subs.map((x) => (x.id === sub.id ? { ...x, title } : x)) }))
-  const remove = () => { setSchema(owner, schema(owner).map((sec) => sec.id !== section.id ? sec : { ...sec, subs: sec.subs.filter((x) => x.id !== sub.id) })); toast('Sub-section deleted') }
+// Figma "Move" popover: searchable list of sections; picking one moves the sub-section there.
+function MoveMenu({ sections, current, disabled, onPick }: { sections: Section[]; current: string; disabled: boolean; onPick: (s: Section) => void }) {
+  const [open, setOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const ref = useRef<HTMLDivElement>(null)
+  useOutside(ref, () => setOpen(false), open)
+  const list = sections.filter((s) => s.title.toLowerCase().includes(q.trim().toLowerCase()))
   return (
-    <motion.div layout transition={{ type: 'spring', stiffness: 400, damping: 36 }} className="rounded-lg border border-line bg-surface">
+    <div ref={ref} className="relative">
+      <Button variant="secondary" size="md" disabled={disabled} aria-expanded={open} iconLeft={<Icon icon={ArrowAllDirectionIcon} />} onClick={() => { setOpen((o) => !o); setQ('') }}>Move</Button>
+      <AnimatePresence>
+        {open && (
+          <motion.div initial={{ opacity: 0, y: -4, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, scale: 0.98 }} transition={{ duration: 0.12 }}
+            className="absolute right-0 top-full z-30 mt-1 w-[358px] origin-top-right rounded-md border border-line bg-surface p-1 shadow-lg">
+            <label className="flex items-center gap-2 border-b border-line px-2 py-2">
+              <Icon icon={Search01Icon} size={16} className="text-muted" />
+              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search section" aria-label="Search section" className="flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted-light" />
+            </label>
+            <ul role="listbox" aria-label="Move to section" className="max-h-56 overflow-auto py-1">
+              {list.map((s) => (
+                <li key={s.id}>
+                  <button type="button" role="option" aria-selected={s.id === current} disabled={s.id === current} onClick={() => { setOpen(false); onPick(s) }}
+                    className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm text-ink hover:bg-neutral-1 disabled:cursor-default disabled:text-muted disabled:hover:bg-transparent">
+                    <span className="flex-1 truncate">{s.title}</span>{s.id === current && <span className="text-xs text-muted">Current</span>}
+                  </button>
+                </li>
+              ))}
+              {!list.length && <li className="px-2 py-3 text-center text-sm text-muted">No section found</li>}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+/*
+ * One sub-section card. Schema-bound (badge) cards: Move, chevron, kebab with Unbind.
+ * Custom cards: Add field, Move, chevron, kebab with Edit / Duplicate / Delete. Pencil renames either.
+ */
+function SubCard({ owner, sections, section, sub, mode, readOnly, open, onToggle, onAddField, onEditField, onDuplicated }: {
+  owner: string; sections: Section[]; section: Section; sub: SubSection; mode: Mode; readOnly: boolean; open: boolean
+  onToggle: () => void; onAddField: () => void; onEditField: (f: FieldDef) => void; onDuplicated: (id: string) => void
+}) {
+  const { deleteField, setSchema, schema, moveSubTo, duplicateSub } = useApp()
+  const toast = useToast((s) => s.push)
+  const drag = useDragControls()
+  const [renaming, setRenaming] = useState(false)
+  const [confirm, setConfirm] = useState(false)
+  const custom = !sub.schema
+  const mandatory = sub.fields.filter((f) => f.mandatory).length
+  const rename = (title: string) => { setSchema(owner, schema(owner).map((sec) => sec.id !== section.id ? sec : { ...sec, subs: sec.subs.map((x) => (x.id === sub.id ? { ...x, title } : x)) })); toast(`"${title}" has been updated successfully.`) }
+  const remove = (verb: string) => { setSchema(owner, schema(owner).map((sec) => sec.id !== section.id ? sec : { ...sec, subs: sec.subs.filter((x) => x.id !== sub.id) })); toast(`"${sub.title}" has been ${verb} successfully.`) }
+  const items: MenuItem[] = custom
+    ? [
+        { label: 'Edit', icon: Edit02Icon, disabled: readOnly, onSelect: () => setRenaming(true) },
+        { label: 'Duplicate', icon: Copy01Icon, disabled: readOnly, onSelect: () => { const id = duplicateSub(owner, sub.id); if (id) { onDuplicated(id); toast(`"${sub.title}" has been duplicated successfully.`) } } },
+        { label: 'Delete', icon: Delete02Icon, danger: true, disabled: readOnly, onSelect: () => setConfirm(true) },
+      ]
+    : [{ label: 'Unbind', icon: Unlink02Icon, disabled: readOnly, onSelect: () => remove('unbound') }]
+  return (
+    <Reorder.Item value={sub.id} dragListener={false} dragControls={drag} layout="position" transition={{ type: 'spring', stiffness: 400, damping: 36 }}
+      className="rounded-lg border border-line bg-surface" whileDrag={{ scale: 1.01, boxShadow: '0 12px 24px -8px rgb(15 23 42 / 0.18)' }}>
       <div className="flex items-start gap-2 p-4">
-        {mode === 'product' && <Icon icon={DragDropVerticalIcon} className="mt-1 text-neutral-400" />}
+        {mode === 'product' && !readOnly && (
+          <button type="button" aria-label="Drag to reorder" onPointerDown={(e) => drag.start(e)} className="mt-0.5 cursor-grab touch-none rounded text-neutral-400 hover:text-ink active:cursor-grabbing"><Icon icon={DragDropVerticalIcon} /></button>
+        )}
         <div className="flex flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className={cn('font-medium text-heading', mode === 'template' ? 'text-lg' : 'text-base')}>{sub.title}</h3>
-            {mode === 'template' && !readOnly && <button type="button" onClick={() => setRenaming(true)} aria-label="Rename sub-section" className="grid size-7 place-items-center rounded-full bg-neutral-1 text-ink hover:bg-[#e6ebf1]"><Icon icon={Edit02Icon} /></button>}
+            {!readOnly && <button type="button" onClick={() => setRenaming(true)} aria-label="Rename sub-section" className="grid size-7 place-items-center rounded-full bg-neutral-1 text-ink hover:bg-[#e6ebf1]"><Icon icon={Edit02Icon} size={16} /></button>}
             {sub.schema && <Badge>{sub.schema}</Badge>}
             {sub.version && <Badge tone="blue">{sub.version}</Badge>}
           </div>
           {!open && mode === 'product' && <p className="text-sm text-muted">{sub.fields.length} fields - {mandatory} Mandatory</p>}
         </div>
         <div className="flex items-center gap-2">
-          {!open && <Button variant="outline" size="md" disabled={readOnly} iconLeft={<Icon icon={PlusSignIcon} />} onClick={onAddField}>Add field</Button>}
-          <Menu trigger={({ toggle }) => <Button variant="secondary" size="md" disabled={readOnly} iconLeft={<Icon icon={mode === 'template' ? Move01Icon : DragDropVerticalIcon} />} onClick={toggle}>Move</Button>}
-            items={[{ label: 'Move up', icon: ArrowUp01Icon, disabled: index === 0, onSelect: () => moveSub(owner, section.id, sub.id, -1) }, { label: 'Move down', icon: ArrowDown01Icon, disabled: index === section.subs.length - 1, onSelect: () => moveSub(owner, section.id, sub.id, 1) }]} />
+          {custom && <Button variant="outline" size="md" disabled={readOnly} iconLeft={<Icon icon={PlusSignIcon} />} onClick={onAddField}>Add field</Button>}
+          <MoveMenu sections={sections} current={section.id} disabled={readOnly} onPick={(to) => { moveSubTo(owner, sub.id, to.id); toast(`"${sub.title}" has been moved to ${to.title}.`) }} />
           <button type="button" onClick={onToggle} aria-expanded={open} aria-label={open ? 'Collapse' : 'Expand'} className="grid size-10 place-items-center rounded-md border border-line bg-surface text-ink hover:bg-neutral-1">
             <motion.span animate={{ rotate: open ? 180 : 0 }} className="inline-flex"><Icon icon={ArrowDown01Icon} /></motion.span>
           </button>
-          <Menu trigger={squareKebab} items={[
-            { label: 'Add field', icon: PlusSignIcon, disabled: readOnly, onSelect: onAddField },
-            { label: 'Rename', icon: Edit02Icon, disabled: readOnly, onSelect: () => setRenaming(true) },
-            { label: 'Delete', icon: Delete02Icon, danger: true, disabled: readOnly, onSelect: remove },
-          ]} />
+          <Menu trigger={squareKebab} align="end" items={items} />
         </div>
       </div>
       <AnimatePresence initial={false}>
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
             <div className="px-4 pb-4">
-              <FieldsTable sub={sub} mode={mode} readOnly={readOnly} onEdit={onEditField} onDelete={(f) => { deleteField(owner, sub.id, f.id); toast('Field deleted') }} />
+              <FieldsTable sub={sub} mode={mode} readOnly={readOnly} onEdit={onEditField} onDelete={(f) => { deleteField(owner, sub.id, f.id); toast(`"${f.label}" has been deleted successfully.`) }} />
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-      <NameModal open={renaming} title="Rename sub-section" label="Sub-section name" initial={sub.title} onClose={() => setRenaming(false)} onSubmit={rename} />
-    </motion.div>
+      <NameModal open={renaming} title="Edit Sub-section name" description="Enter a new name for this sub-section." label="Sub-section name" submitLabel="Update" maxLength={50}
+        initial={sub.title} taken={section.subs.filter((x) => x.id !== sub.id).map((x) => x.title)} onClose={() => setRenaming(false)} onSubmit={rename} />
+      <Modal open={confirm} onClose={() => setConfirm(false)} variant="alert" width={420} title="Delete sub-section?"
+        description={`"${sub.title}" and its ${sub.fields.length} field${sub.fields.length === 1 ? '' : 's'} will be removed. This can't be undone.`}
+        icon={<span className="grid size-12 place-items-center rounded-full bg-[#fee2e2] text-[#dc2626]"><Icon icon={Delete02Icon} /></span>}
+        footer={<><Button variant="danger" onClick={() => { setConfirm(false); remove('deleted') }}>Delete</Button><Button variant="outline" onClick={() => setConfirm(false)}>Cancel</Button></>} />
+    </Reorder.Item>
+  )
+}
+
+// Sub-sections without fields; they are left out when the template or product is published.
+export const emptySubs = (sections: Section[]) => sections.flatMap((s) => s.subs.filter((x) => !x.fields.length).map((x) => ({ section: s.title, title: x.title })))
+
+// Figma "Empty sub-sections warning" dialog, shown on Next from Field Configuration.
+export function EmptySubsDialog({ open, items, onBack, onContinue, noun = 'template' }: { open: boolean; items: { section: string; title: string }[]; onBack: () => void; onContinue: () => void; noun?: string }) {
+  return (
+    <Modal open={open} onClose={onBack} variant="alert" width={480} title="Empty sub-sections warning"
+      description={`The sub-sections listed below contain no data fields and will be omitted from the published ${noun}.`}
+      icon={<span className="grid size-12 place-items-center rounded-full bg-[#fee2e2] text-[#dc2626]"><Icon icon={Alert02Icon} size={24} strokeWidth={2} /></span>}
+      footer={<><Button variant="primary" onClick={onBack}>Go back & add fields</Button><Button variant="outline" onClick={onContinue}>Continue anyway</Button></>}>
+      <div className="flex max-h-40 flex-wrap gap-2 overflow-auto">
+        {items.map((x, i) => <Badge key={i} tone="neutral"><span title={x.section}>{x.title}</span></Badge>)}
+      </div>
+    </Modal>
   )
 }
 
@@ -135,17 +205,26 @@ const bindable = [
  */
 export function FieldConfiguration({ owner, mode, readOnly = false }: { owner: string; mode: Mode; readOnly?: boolean }) {
   const sections = useSchema(owner)
-  const { addSection, addSub, saveField, setSchema, schema } = useApp()
+  const { addSection, saveField, saveCustomField, setSchema, schema } = useApp()
   const toast = useToast((s) => s.push)
   const [tab, setTab] = useState<'data' | 'localisation' | 'metadata'>('data')
   const [selected, setSelected] = useState(sections[0]?.id)
-  const [openSubs, setOpenSubs] = useState<Record<string, boolean>>({})
+  // Accordion: one sub-section open at a time (undefined = first one in the section).
+  const [openId, setOpenId] = useState<string | null | undefined>(undefined)
   const [drawer, setDrawer] = useState<{ field: FieldDef | null; subId: string | null } | null>(null)
   const [modal, setModal] = useState<null | 'section' | 'sub' | { rename: Section }>(null)
   const [binding, setBinding] = useState(false)
   const [bindChoice, setBindChoice] = useState('bpc')
   const section = sections.find((s) => s.id === selected) ?? sections[0]
-  const isOpen = (sub: SubSection, i: number) => openSubs[sub.id] ?? i === 0
+  const isOpen = (sub: SubSection, i: number) => (openId === undefined ? i === 0 : openId === sub.id)
+  const pickSection = (id: string) => { setSelected(id); setOpenId(undefined) }
+  const addSub = (title: string) => {
+    const sub: SubSection = { id: newId('sub'), title, fields: [] }
+    setSchema(owner, schema(owner).map((x) => (x.id === section.id ? { ...x, subs: [...x.subs, sub] } : x)))
+    setOpenId(sub.id)
+    toast(`"${title}" has been added successfully.`)
+  }
+  const reorder = (ids: string[]) => setSchema(owner, schema(owner).map((x) => x.id !== section.id ? x : { ...x, subs: ids.map((id) => x.subs.find((y) => y.id === id)!).filter(Boolean) }))
   const tabs = mode === 'template'
     ? [{ id: 'data' as const, label: 'Data fields' }, { id: 'metadata' as const, label: 'Metadata' }, { id: 'localisation' as const, label: 'Localisation' }]
     : [{ id: 'data' as const, label: 'Data fields' }, { id: 'localisation' as const, label: 'Localisation' }, { id: 'metadata' as const, label: 'Metadata' }]
@@ -155,6 +234,7 @@ export function FieldConfiguration({ owner, mode, readOnly = false }: { owner: s
     const sub: SubSection = { id: newId('sub'), title: b.name, schema: 'Schema', version: b.version, fields: b.fields.map((label) => ({ id: newId('fld'), label, fieldType: 'Input', dataType: 'String', options: [], mandatory: true, unit: '' })) }
     setSchema(owner, schema(owner).map((s) => (s.id === section.id ? { ...s, subs: [...s.subs, sub] } : s)))
     toast(`${b.name} ${b.version} bound to ${section.title}`)
+    setOpenId(sub.id)
     setBinding(false)
   }
 
@@ -188,7 +268,7 @@ export function FieldConfiguration({ owner, mode, readOnly = false }: { owner: s
                     <li key={s.id} className="relative">
                       {on && <motion.span layoutId={`sec-${owner}`} className="absolute inset-0 rounded-md bg-neutral-1" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
                       <div className="relative flex items-center gap-3 rounded-md p-2">
-                        <button type="button" onClick={() => setSelected(s.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                        <button type="button" onClick={() => pickSection(s.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                           <IconBadge icon={sectionIcon[s.icon]} size={36} tone={s.icon === 'grid' ? 'neutral' : 'blue'} />
                           <span className="truncate text-sm font-medium text-ink">{s.title}</span>
                         </button>
@@ -211,22 +291,36 @@ export function FieldConfiguration({ owner, mode, readOnly = false }: { owner: s
                   <TopActions />
                 </div>
               )}
-              {section?.subs.map((sub, i) => (
-                <SubCard key={sub.id} owner={owner} section={section} sub={sub} index={i} mode={mode} readOnly={readOnly} open={isOpen(sub, i)}
-                  onToggle={() => setOpenSubs((o) => ({ ...o, [sub.id]: !isOpen(sub, i) }))}
-                  onAddField={() => setDrawer({ field: null, subId: sub.id })} onEditField={(f) => setDrawer({ field: f, subId: sub.id })} />
-              ))}
-              {!section?.subs.length && <EmptyState title="No sub-sections yet" text="Add a sub-section, then add fields inside it." />}
+              {section && section.subs.length > 0 && (
+                <Reorder.Group axis="y" values={section.subs.map((x) => x.id)} onReorder={reorder} className="flex flex-col gap-4">
+                  {section.subs.map((sub, i) => (
+                    <SubCard key={sub.id} owner={owner} sections={sections} section={section} sub={sub} mode={mode} readOnly={readOnly} open={isOpen(sub, i)}
+                      onToggle={() => setOpenId(isOpen(sub, i) ? null : sub.id)} onDuplicated={setOpenId}
+                      onAddField={() => setDrawer({ field: null, subId: sub.id })} onEditField={(f) => setDrawer({ field: f, subId: sub.id })} />
+                  ))}
+                </Reorder.Group>
+              )}
+              {!section?.subs.length && <EmptyState icon={<SearchEmptyIcon />} quiet title="No schema bound to this section" text="Bind one of the unbound schemas, or drag a schema from another section onto this one in the list on the left." />}
             </div>
           </div>
         </div>
       )}
 
-      <FieldDrawer open={!!drawer} onClose={() => setDrawer(null)} field={drawer?.field ?? null} subId={drawer?.subId ?? null} subs={section?.subs ?? []}
-        onSave={(subId, f) => { saveField(owner, subId, f); setOpenSubs((o) => ({ ...o, [subId]: true })) }} />
-      <NameModal open={modal === 'section'} title="Add section" label="Section name" submitLabel="Add section" onClose={() => setModal(null)} onSubmit={(t) => { addSection(owner, t); toast('Section added') }} />
-      <NameModal open={modal === 'sub'} title="Add sub-section" label="Sub-section name" submitLabel="Add sub-section" onClose={() => setModal(null)} onSubmit={(t) => { addSub(owner, section.id, t); toast('Sub-section added') }} />
-      <NameModal open={typeof modal === 'object' && modal !== null} title="Rename section" label="Section name" initial={typeof modal === 'object' && modal ? modal.rename.title : ''} onClose={() => setModal(null)}
+      <FieldDrawer open={!!drawer} onClose={() => setDrawer(null)} field={drawer?.field ?? null} subId={drawer?.subId ?? null}
+        onSave={(subId, f) => {
+          const isNew = !drawer?.field
+          const target = subId ?? saveCustomField(owner, section.id, f)
+          if (subId) saveField(owner, subId, f)
+          setOpenId(target)
+          toast(isNew ? `New custom schema field '${f.label}' saved successfully.` : `'${f.label}' has been updated successfully.`)
+        }} />
+      <NameModal open={modal === 'section'} title="Add section" description="Sections group sub-sections in the list on the left." label="Section name" submitLabel="Create" maxLength={50}
+        taken={sections.map((x) => x.title)} onClose={() => setModal(null)} onSubmit={(t) => { addSection(owner, t); toast(`"${t}" has been added successfully.`) }} />
+      <NameModal open={modal === 'sub'} title="Add Sub-section" description="Group your data fields under a custom sub-section." label="Sub-section name" submitLabel="Create" maxLength={50}
+        taken={sections.flatMap((x) => x.subs.map((y) => y.title))} onClose={() => setModal(null)} onSubmit={addSub} />
+      <NameModal open={typeof modal === 'object' && modal !== null} title="Edit section name" description="Enter a new name for this section." label="Section name" submitLabel="Update" maxLength={50}
+        taken={sections.filter((x) => !(typeof modal === 'object' && modal && x.id === modal.rename.id)).map((x) => x.title)}
+        initial={typeof modal === 'object' && modal ? modal.rename.title : ''} onClose={() => setModal(null)}
         onSubmit={(t) => typeof modal === 'object' && modal && setSchema(owner, sections.map((s) => (s.id === modal.rename.id ? { ...s, title: t } : s)))} />
       <Drawer open={binding} onClose={() => setBinding(false)} title="Bind schema" description={`Bind a published schema to ${section?.title}. Its fields are added as a sub-section.`}
         footer={<><Button variant="outline" onClick={() => setBinding(false)}>Cancel</Button><Button variant="primary" onClick={bind}>Bind schema</Button></>}>

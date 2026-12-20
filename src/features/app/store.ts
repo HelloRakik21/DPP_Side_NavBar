@@ -113,6 +113,9 @@ interface AppState {
   saveField: (owner: string, subId: string, field: FieldDef) => void
   deleteField: (owner: string, subId: string, fieldId: string) => void
   moveSub: (owner: string, sectionId: string, subId: string, dir: -1 | 1) => void
+  moveSubTo: (owner: string, subId: string, toSectionId: string) => void
+  duplicateSub: (owner: string, subId: string) => string | undefined
+  saveCustomField: (owner: string, sectionId: string, field: FieldDef) => string
   reset: () => void
 }
 
@@ -212,6 +215,44 @@ export const useApp = create<AppState>()(
         [subs[i], subs[j]] = [subs[j], subs[i]]
         return { ...sec, subs }
       })),
+      // Move a sub-section (and its fields) to the end of another section.
+      moveSubTo: (owner, subId, toSectionId) => {
+        const sch = get().schema(owner)
+        const sub = sch.flatMap((x) => x.subs).find((x) => x.id === subId)
+        if (!sub) return
+        get().setSchema(owner, sch.map((sec) => {
+          const subs = sec.subs.filter((x) => x.id !== subId)
+          return { ...sec, subs: sec.id === toSectionId ? [...subs, sub] : subs }
+        }))
+      },
+      duplicateSub: (owner, subId) => {
+        const id = newId('sub')
+        let found = false
+        get().setSchema(owner, get().schema(owner).map((sec) => {
+          const i = sec.subs.findIndex((x) => x.id === subId)
+          if (i < 0) return sec
+          found = true
+          const src = sec.subs[i]
+          const names = new Set(sec.subs.map((x) => x.title))
+          let title = `${src.title} copy`
+          for (let k = 2; names.has(title); k++) title = `${src.title} copy ${k}`
+          const copy: SubSection = { ...src, id, title, fields: src.fields.map((f) => ({ ...f, id: newId('fld'), bind: undefined })) }
+          return { ...sec, subs: [...sec.subs.slice(0, i + 1), copy, ...sec.subs.slice(i + 1)] }
+        }))
+        return found ? id : undefined
+      },
+      // "Add custom field" with no sub-section picked: goes into the section's "Custom field" sub-section, made on first use.
+      saveCustomField: (owner, sectionId, field) => {
+        const sec = get().schema(owner).find((x) => x.id === sectionId)
+        let sub = sec?.subs.find((x) => !x.schema && x.title === 'Custom field')
+        if (!sub) {
+          sub = { id: newId('sub'), title: 'Custom field', fields: [] }
+          const made = sub
+          get().setSchema(owner, get().schema(owner).map((x) => (x.id === sectionId ? { ...x, subs: [made, ...x.subs] } : x)))
+        }
+        get().saveField(owner, sub.id, field)
+        return sub.id
+      },
       reset: () => set(initial()),
     }),
     { name: 'dpp-app-v2' },
