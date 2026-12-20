@@ -164,7 +164,7 @@ export function FieldConfiguration({ owner, mode, readOnly = false }: { owner: s
       {tab !== 'data' ? (
         <EmptyState title={tab === 'metadata' ? 'No metadata added yet' : 'No translations added yet'} text={tab === 'metadata' ? 'Metadata describes this passport for search and exchange.' : 'Add a language to translate the field labels shown on the passport.'} />
       ) : (
-        <div className={cn('flex gap-4', mode === 'template' && 'flex-col rounded-lg border border-line bg-surface')}>
+        <div className={cn('flex flex-col gap-4', mode === 'template' && 'rounded-lg border border-line bg-surface')}>
           {mode === 'template' && (
             <div className="flex items-start gap-4 border-b border-line p-4">
               <div className="flex flex-1 flex-col gap-1.5"><h2 className="text-lg font-medium text-heading">All fields</h2><p className="text-sm text-muted">You can import data from source or add manually for each field.</p></div>
