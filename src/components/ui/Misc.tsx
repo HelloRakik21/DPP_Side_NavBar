@@ -1,4 +1,4 @@
-import { ArrowRight01Icon } from '@hugeicons/core-free-icons'
+import { ArrowRight01Icon, CancelCircleIcon } from '@hugeicons/core-free-icons'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { cn } from '../../lib/cn'
@@ -93,5 +93,22 @@ export function StatCard({ icon, label, value, valueClass = 'text-heading', gap 
         <motion.p key={String(value)} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className={cn('text-2xl font-semibold leading-8', valueClass)}>{value}</motion.p>
       </div>
     </div>
+  )
+}
+
+/**
+ * Removable chip (live REO, Metadata GS1 extra fields): 22px pill, #e1f1fe fill, 1px #c8e6fe border,
+ * 12px medium #475569 text, 14px blue (#259afb) cancel-circle close button, 4px between chips.
+ */
+export function Chip({ label, onRemove }: { label: string; onRemove?: () => void }) {
+  return (
+    <span className="inline-flex h-[22px] max-w-full items-center gap-1 rounded-full border border-[#c8e6fe] bg-[#e1f1fe] pl-1.5 pr-1 text-xs font-medium leading-4 text-[#475569]">
+      <span className="truncate">{label}</span>
+      {onRemove && (
+        <button type="button" aria-label={`Remove ${label}`} onClick={onRemove} className="grid shrink-0 place-items-center rounded-full text-[#259afb] hover:text-[#036abe]">
+          <Icon icon={CancelCircleIcon} size={14} />
+        </button>
+      )}
+    </span>
   )
 }

@@ -1,7 +1,7 @@
-import { CancelCircleIcon, PlusSignIcon } from '@hugeicons/core-free-icons'
+import { PlusSignIcon } from '@hugeicons/core-free-icons'
 import { AnimatePresence } from 'framer-motion'
 import { useMemo, useRef, useState } from 'react'
-import { Button, FieldLabel, Icon, InfoDot, Input, SearchList, Select, useOutside } from '../../components/ui'
+import { Button, Chip, FieldLabel, Icon, InfoDot, Input, SearchList, Select, useOutside } from '../../components/ui'
 import type { FieldDef, Section } from '../app/schema'
 import { useApp, type Metadata as Meta } from '../app/store'
 import { allFields } from './values'
@@ -81,18 +81,11 @@ export function Metadata({ owner, sections, readOnly }: { owner: string; section
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1">
           {meta.gs1Extra.map((id) => (
-            <span key={id} className="inline-flex items-center gap-1 rounded-full bg-[#e1f1fe] py-0.5 pl-2 pr-1 text-xs font-medium text-[#036abe]">
-              {label(id)}
-              {!readOnly && (
-                <button type="button" aria-label={`Remove ${label(id)}`} onClick={() => set({ gs1Extra: meta.gs1Extra.filter((x) => x !== id) })} className="grid place-items-center rounded-full text-[#259afb] hover:text-[#036abe]">
-                  <Icon icon={CancelCircleIcon} size={14} />
-                </button>
-              )}
-            </span>
+            <Chip key={id} label={label(id)} onRemove={readOnly ? undefined : () => set({ gs1Extra: meta.gs1Extra.filter((x) => x !== id) })} />
           ))}
-          <div ref={addRef} className="relative">
+          <div ref={addRef} className="relative ml-0.5">
             <Button variant="outline" size="md" disabled={readOnly} aria-expanded={adding} iconLeft={<Icon icon={PlusSignIcon} />} onClick={() => setAdding((o) => !o)}>Add more field</Button>
             <AnimatePresence>
               {adding && (

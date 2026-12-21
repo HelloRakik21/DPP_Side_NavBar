@@ -93,6 +93,7 @@ Focus state (live REO): the grey `#e2e8f0` border stays, with a 2px white gap an
 ## Other building blocks
 
 `Badge` (tones), `Tabs` (segmented pill), `Alert` (info / success / warning banners), `EmptyState` (`icon`, `quiet`), `IconBadge`, `Avatar`, `Breadcrumb`, `Card`, `CardHeader`, `Donut`. `blankClick(fn)` makes a card header toggle when clicked on empty space.
+- `Chip` (Misc.tsx, live REO, checked pixel by pixel 2026-12-21): 22px pill, #e1f1fe fill, 1px #c8e6fe border, 12px medium #475569 (slate, not blue) text, 14px #259afb cancel-circle close button, 4px gap between chips. Use it for every removable selected value; never hand-roll a chip.
 
 ## Field Configuration patterns (REO and CAM)
 
@@ -117,7 +118,7 @@ Built from the live REO screenshots (`features/editor/Localisation.tsx`):
 Built from the live REO screenshots (`features/editor/Metadata.tsx`):
 - A centred card (max 768px): "Configure template metadata" / "You can change template name and metadata".
 - A two-column grid of searchable, clearable `Select`s with an `info` dot: Product ID, name*, description, slogan and image* field.
-- A divider, then **Identification**: Product identification*. Then **GS1 fields**: GTIN* next to a read-only "Product identification(For GS1)*" that mirrors the identification, light-blue chips with (x) for extra fields, and "+ Add more field", which opens a `SearchList`. Then **Passport header**: a disabled Schema version input.
+- A divider, then **Identification**: Product identification*. Then **GS1 fields**: GTIN* next to a read-only "Product identification(For GS1)*" that mirrors the identification, extra fields as `Chip`s (see Other building blocks), and "+ Add more field", which opens a `SearchList`. Then **Passport header**: a disabled Schema version input.
 - Options are the schema's fields. A field picked in one select of a group is not offered in the others. Values are saved per owner in the store (`metadata`).
 
 Shared pieces added for it: `Select clearable` (blue (x) before the arrow), `Select info` / `FieldLabel info` (`InfoDot`: a small filled grey (i) with a tooltip), and `SearchList` (the dropdown panel, with the picked option listed first and a blue tick). A disabled `Input` gets a `#f8fafc` background. A required asterisk sits right after the label with no space ("Product name*").
