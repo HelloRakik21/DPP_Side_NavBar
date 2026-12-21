@@ -2,7 +2,6 @@ import {
   ArrowDataTransferHorizontalIcon, Archive02Icon, DashboardSquare02Icon, Home01Icon, Layers01Icon, QrCodeIcon, Settings02Icon,
   UserAccountIcon, UserCircleIcon, UserGroupIcon, UserSettings01Icon, Wallet01Icon,
 } from '@hugeicons/core-free-icons'
-import { AnimatePresence, motion } from 'framer-motion'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import tomCook from '../../assets/tom-cook.png'
 import { useApp } from '../../features/app/store'
@@ -65,11 +64,8 @@ export function AppShell({ panel }: { panel: 'reo' | 'cam' }) {
           { label: other === 'cam' ? 'Switch to CAM panel' : 'Switch to REO panel', icon: ArrowDataTransferHorizontalIcon, onSelect: () => { setPanel(other); navigate(other === 'cam' ? '/cam/templates' : '/reo/dashboard') } },
         ]} />
       <main className="flex min-w-0 flex-1 flex-col">
-        <AnimatePresence mode="wait">
-          <motion.div key={pathname} className="flex flex-1 flex-col" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}>
-            <Outlet />
-          </motion.div>
-        </AnimatePresence>
+        {/* Keyed by route so each page plays the enter animation; no exit wait, so a new page never waits on the old one. */}
+        <div key={pathname} className="page-in flex flex-1 flex-col"><Outlet /></div>
       </main>
     </div>
   )

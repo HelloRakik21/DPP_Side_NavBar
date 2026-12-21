@@ -1,5 +1,5 @@
 import { ArrowLeft02Icon } from '@hugeicons/core-free-icons'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Navbar } from '../../components/layout/Navbar'
@@ -73,11 +73,7 @@ function Frame({ header, banners, step, setStep, children }: { header: React.Rea
         {banners && <div className="flex flex-col gap-4 px-10">{banners}</div>}
         <div className="flex gap-6 px-4 pb-6">
           <StepNav steps={steps} active={step} onSelect={setStep} />
-          <AnimatePresence mode="wait">
-            <motion.div key={step} className="flex min-w-0 flex-1" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.18 }}>
-              {children}
-            </motion.div>
-          </AnimatePresence>
+          <div key={step} className="step-in flex min-w-0 flex-1">{children}</div>
         </div>
       </div>
     </div>
