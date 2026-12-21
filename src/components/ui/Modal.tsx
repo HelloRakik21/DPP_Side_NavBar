@@ -13,7 +13,7 @@ interface Props {
   width?: number
   /* alert only: ✕ in the top-right corner (live REO "Unsaved changes"). */
   closable?: boolean
-  /* alert only: live REO alert look: buttons side by side (equal width, 40px), 1px dark border, semibold title, 24px side padding. */
+  /* alert only: live REO alert look: buttons side by side (equal width, 40px), semibold title, 24px side padding. */
   footerRow?: boolean
 }
 
@@ -32,7 +32,7 @@ export function Modal({ open, onClose, title, description, children, footer, var
         <motion.div className="fixed inset-0 z-50 grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <div className="absolute inset-0 bg-[#0206184d]" onClick={onClose} />
           <motion.div role={variant === 'alert' ? 'alertdialog' : 'dialog'} aria-modal="true" aria-label={title} style={{ maxWidth: width ?? (plain ? 540 : 448) }}
-            className={cn('relative w-full rounded-lg border bg-surface shadow-lg', footerRow ? 'border-[#020617]' : 'border-line')}
+            className="relative w-full rounded-lg border border-line bg-surface shadow-lg"
             initial={{ opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 420, damping: 32 }}>
             {variant === 'alert' ? (
