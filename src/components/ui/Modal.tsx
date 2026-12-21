@@ -1,6 +1,7 @@
 import { Cancel01Icon } from '@hugeicons/core-free-icons'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { cn } from '../../lib/cn'
 import { Icon } from './Icon'
 
@@ -20,7 +21,8 @@ export function Modal({ open, onClose, title, description, children, footer, var
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
   const plain = variant !== 'default'
-  return (
+  // Portal to <body> so the overlay always covers the whole window, side navigation included.
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-50 grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -51,6 +53,7 @@ export function Modal({ open, onClose, title, description, children, footer, var
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   )
 }

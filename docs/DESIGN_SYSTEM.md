@@ -67,6 +67,9 @@ Empty results go in the `empty` prop. A table with no data shows `SearchEmptyIco
 
 ## Overlays
 
+Modal and Drawer render in a portal on `<body>`. The dim overlay always covers the whole window, side navigation included, so focus stays on the dialog. Never render an overlay that leaves the side nav bright.
+
+
 - **Modal** (`Modal`)
   - `variant="default"` has a header, a body and right-aligned buttons.
   - `variant="stacked"` is the Figma form style: full-width primary button with Cancel under it. Used by Create product, Add Sub-section and the Edit name dialogs.
