@@ -3,7 +3,10 @@ import { cn } from '../../lib/cn'
 
 /*
  * Figma "Button" (shadcn based). Variants seen in the DPP file:
- *  primary   – Brand_Primary/800 fill, white text (disabled: Brand_Primary/400)
+ *  primary   – Brand_Primary/800 fill, white text
+ *  accent    – live REO #259afb fill, white text
+ *  Disabled filled buttons (primary, accent) use Brand_Primary/400 #96cefd with white text at full opacity
+ *  (Figma 100:63809); the other variants fade to 50%.
  *  outline   – white fill, Border/default
  *  secondary – Neutral/100 fill
  *  nav       – full-width side navigation item (outline, or primary when active)
@@ -11,13 +14,14 @@ import { cn } from '../../lib/cn'
 type Variant = 'primary' | 'accent' | 'danger' | 'outline' | 'secondary' | 'ghost'
 type Size = 'sm' | 'md' | 'nav'
 
+const filledDisabled = 'disabled:bg-[#96cefd] disabled:text-white'
 const variants: Record<Variant, string> = {
-  primary: 'bg-primary text-white hover:bg-[#02599f] disabled:bg-primary-400 disabled:opacity-100',
-  accent: 'bg-[#259afb] text-white hover:bg-[#1588e8] disabled:bg-[#b9dffd]', // live REO primary actions
-  danger: 'bg-[#d72b2b] text-white hover:bg-[#b91c1c]',
-  outline: 'bg-surface text-ink border border-line hover:bg-neutral-1',
-  secondary: 'bg-neutral-1 text-ink hover:bg-[#e6ebf1]',
-  ghost: 'text-ink hover:bg-neutral-1',
+  primary: `bg-primary text-white hover:bg-[#02599f] ${filledDisabled}`,
+  accent: `bg-[#259afb] text-white hover:bg-[#1588e8] ${filledDisabled}`, // live REO primary actions
+  danger: 'bg-[#d72b2b] text-white hover:bg-[#b91c1c] disabled:opacity-50',
+  outline: 'bg-surface text-ink border border-line hover:bg-neutral-1 disabled:opacity-50',
+  secondary: 'bg-neutral-1 text-ink hover:bg-[#e6ebf1] disabled:opacity-50',
+  ghost: 'text-ink hover:bg-neutral-1 disabled:opacity-50',
 }
 const sizes: Record<Size, string> = {
   sm: 'min-w-16 px-2 py-1.5',
@@ -40,7 +44,7 @@ export function Button({ variant = 'outline', size = 'sm', iconLeft, iconRight, 
       disabled={disabled}
       className={cn(
         'inline-flex items-center justify-center gap-1 rounded-md text-sm font-medium leading-6 transition-colors cursor-pointer',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed',
         variants[variant], sizes[size], className,
       )}
       {...rest}

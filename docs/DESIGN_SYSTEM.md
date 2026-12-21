@@ -84,7 +84,7 @@ Modal and Drawer render in a portal on `<body>`. The dim overlay always covers t
 - `Input` (label, required `*`, `help` such as "Max. 64 character", `maxLength`, `error`), `Textarea`.
 - `Select`: add `searchable` + `searchPlaceholder` to get the live REO search row. Option rows are inset, rounded, with a `#f1f5f9` hover. Also `MultiSelect`.
 - `RadioRow` (inline radios with a label), `RadioCard`, `RadioBoxGroup`, `Switch` / `SwitchRow`, `Checkbox`, `FileInput`.
-- Buttons: `primary`, `accent`, `secondary`, `outline`, `ghost`, `danger`. Use the props; `cn` has no tailwind-merge, so never override colours with `className`. Disabled buttons drop to 50% opacity, e.g. Save stays disabled until the required fields are filled.
+- Buttons: `primary`, `accent`, `secondary`, `outline`, `ghost`, `danger`. Use the props; `cn` has no tailwind-merge, so never override colours with `className`. Disabled filled buttons (`primary`, `accent`) use Brand_Primary/400 `#96cefd` with white text at full opacity (Figma 100:63809), also on hover. Outline, secondary, ghost and danger fade to 50% when disabled. Example: Save stays disabled until the required fields are filled.
 
 ## Other building blocks
 
