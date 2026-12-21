@@ -41,7 +41,7 @@ export function RichText({ label, value, onChange, help, minHeight = 44 }: { lab
   return (
     <div className="flex w-full flex-col gap-2">
       {label && <FieldLabel htmlFor={id}>{label}</FieldLabel>}
-      <div className="flex w-full flex-col gap-4 rounded-lg border border-line bg-surface p-2 transition-[border-color,box-shadow] focus-within:border-primary focus-within:ring-3 focus-within:ring-primary/15">
+      <div className="flex w-full flex-col gap-4 rounded-lg border border-line bg-surface p-2 transition-[border-color,box-shadow] focus-within:ring-2 focus-within:ring-[#259afb] focus-within:ring-offset-2 focus-within:ring-offset-white">
         <div className="flex items-center gap-2 text-ink" role="toolbar" aria-label="Formatting">
           {groups.map((g, i) => (
             <div key={i} className="flex items-center gap-2">

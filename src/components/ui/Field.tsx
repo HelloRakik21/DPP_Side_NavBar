@@ -19,4 +19,4 @@ export function HelpText({ children, error }: { children: React.ReactNode; error
 }
 
 export const fieldBox =
-  'flex w-full items-center gap-2 rounded-md border border-line bg-surface pl-3 pr-3 py-2 text-sm leading-6 text-ink shadow-sm transition-[border-color,box-shadow] focus-within:border-primary focus-within:ring-3 focus-within:ring-primary/15'
+  'flex w-full items-center gap-2 rounded-md border border-line bg-surface pl-3 pr-3 py-2 text-sm leading-6 text-ink shadow-sm transition-[border-color,box-shadow] focus-within:ring-2 focus-within:ring-[#259afb] focus-within:ring-offset-2 focus-within:ring-offset-white' // live REO focus: 2px #259afb ring, 2px white gap, grey border kept

@@ -82,6 +82,9 @@ Modal and Drawer render in a portal on `<body>`. The dim overlay always covers t
 
 ## Form controls
 
+Focus state (live REO): the grey `#e2e8f0` border stays, with a 2px white gap and a 2px `#259afb` ring outside it (`ring-2 ring-[#259afb] ring-offset-2`). Every Input, Select (when open), SearchInput, Textarea and RichText uses this. An error swaps the ring for red.
+
+
 - `Input` (label, required `*`, `help` such as "Max. 64 character", `maxLength`, `error`), `Textarea`.
 - `Select`: add `searchable` + `searchPlaceholder` to get the live REO search row. Option rows are inset, rounded, with a `#f1f5f9` hover. Also `MultiSelect`.
 - `RadioRow` (inline radios with a label), `RadioCard`, `RadioBoxGroup`, `Switch` / `SwitchRow`, `Checkbox`, `FileInput`.

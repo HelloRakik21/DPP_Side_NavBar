@@ -36,7 +36,7 @@ export function Select({ label, value, options, onChange, placeholder = 'Select'
     <div ref={ref} className="relative flex w-full flex-col gap-2">
       {label && <FieldLabel htmlFor={id} required={required}>{label}</FieldLabel>}
       <button id={id} type="button" aria-haspopup="listbox" aria-expanded={open} disabled={disabled} onClick={() => { setOpen((o) => !o); setQ('') }}
-        className={cn(fieldBox, 'cursor-pointer text-left disabled:cursor-not-allowed disabled:opacity-60', open && 'border-primary ring-3 ring-primary/15')}>
+        className={cn(fieldBox, 'cursor-pointer text-left disabled:cursor-not-allowed disabled:opacity-60', open && 'ring-2 ring-[#259afb] ring-offset-2 ring-offset-white')}>
         <span className={cn('flex-1 truncate', !current && 'text-muted')}>{current?.label ?? placeholder}</span>
         <motion.span animate={{ rotate: open ? 180 : 0 }} className="text-ink"><Icon icon={ArrowDown01Icon} /></motion.span>
       </button>
@@ -88,7 +88,7 @@ export function MultiSelect({ label, values, options, onChange, placeholder, max
     <div ref={ref} className="relative flex w-full flex-col gap-2">
       <FieldLabel htmlFor={id} counter={max ? `${values.length}/${max}` : undefined}>{label}</FieldLabel>
       <button id={id} type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((o) => !o)}
-        className={cn(fieldBox, 'cursor-pointer text-left', open && 'border-primary ring-3 ring-primary/15')}>
+        className={cn(fieldBox, 'cursor-pointer text-left', open && 'ring-2 ring-[#259afb] ring-offset-2 ring-offset-white')}>
         <span className="flex-1 truncate text-muted">{placeholder}</span>
         <motion.span animate={{ rotate: open ? 180 : 0 }} className="text-ink"><Icon icon={ArrowDown01Icon} /></motion.span>
       </button>

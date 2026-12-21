@@ -12,7 +12,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search here', clas
   icon?: boolean // magnifier on the left (Localisation "Search field name")
 }) {
   return (
-    <label className={cn('flex h-9 w-[262px] items-center gap-2 rounded-md border border-line bg-surface px-3 shadow-sm focus-within:border-primary focus-within:ring-3 focus-within:ring-primary/15', className)}>
+    <label className={cn('flex h-9 w-[262px] items-center gap-2 rounded-md border border-line bg-surface px-3 shadow-sm focus-within:ring-2 focus-within:ring-[#259afb] focus-within:ring-offset-2 focus-within:ring-offset-white', className)}>
       <span className="sr-only">Search</span>
       {icon && <Icon icon={Search01Icon} size={16} className="shrink-0 text-muted" />}
       <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="w-full bg-transparent text-sm outline-none placeholder:text-muted" />

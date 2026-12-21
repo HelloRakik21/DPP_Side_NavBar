@@ -10,7 +10,7 @@ export function Textarea({ label, help, id, rows = 4, ...rest }: Props) {
     <div className="flex w-full flex-col gap-2">
       {label && <FieldLabel htmlFor={tid}>{label}</FieldLabel>}
       <textarea id={tid} rows={rows}
-        className="w-full resize-y rounded-lg border border-line bg-surface p-2 text-sm leading-[22px] text-ink shadow-sm outline-none transition-[border-color,box-shadow] focus:border-primary focus:ring-3 focus:ring-primary/15"
+        className="w-full resize-y rounded-lg border border-line bg-surface p-2 text-sm leading-[22px] text-ink shadow-sm outline-none transition-[border-color,box-shadow] focus:ring-2 focus:ring-[#259afb] focus:ring-offset-2 focus:ring-offset-white"
         {...rest} />
       {help && <HelpText>{help}</HelpText>}
     </div>
