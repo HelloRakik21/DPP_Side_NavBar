@@ -1,5 +1,4 @@
 import { ArrowLeft02Icon } from '@hugeicons/core-free-icons'
-import { motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Navbar } from '../../components/layout/Navbar'
@@ -14,6 +13,7 @@ import { EmptySubsDialog, FieldConfiguration, emptySubs } from './FieldConfigura
 import { IdScheme } from './IdScheme'
 import { Lifecycle } from './Lifecycle'
 import { VersionBar } from './VersionBar'
+import { useBack } from '../../lib/backTo'
 import { allFields, fieldValue } from './values'
 
 const steps: Step<StepId>[] = [
@@ -59,17 +59,20 @@ function StepBody({ step, owner, config, title, readOnly, subjects, onSubject, s
   }
 }
 
-function Frame({ header, banners, step, setStep, children }: { header: React.ReactNode; banners?: React.ReactNode; step: StepId; setStep: (s: StepId) => void; children: React.ReactNode }) {
-  const index = steps.findIndex((s) => s.id === step)
-  const navigate = useNavigate()
+function Frame({ header, banners, step, setStep, back, children }: {
+  header: React.ReactNode; banners?: React.ReactNode; step: StepId; setStep: (s: StepId) => void; back: string; children: React.ReactNode
+}) {
+  const goBack = useBack(back)
   return (
     <div className="min-h-full">
       {header}
       <div className="flex flex-col gap-4 pt-4">
-        <button type="button" onClick={() => (index > 0 ? setStep(steps[index - 1].id) : navigate(-1))}
-          className="group ml-[44px] flex w-fit items-center gap-2 text-sm leading-6 text-ink">
-          <motion.span className="inline-flex" whileHover={{ x: -3 }}><Icon icon={ArrowLeft02Icon} size={24} /></motion.span>Back
-        </button>
+        {/* Icon + label are one static control, left-aligned with the step navigation; it returns to the page the editor was opened from. */}
+        <div className="px-4">
+          <button type="button" onClick={goBack} className="flex w-fit items-center gap-2 rounded-md text-sm leading-6 text-ink focus-visible:outline-2 focus-visible:outline-primary">
+            <Icon icon={ArrowLeft02Icon} size={24} />Back
+          </button>
+        </div>
         {banners && <div className="flex flex-col gap-4 px-10">{banners}</div>}
         <div className="flex gap-6 px-4 pb-6">
           <StepNav steps={steps} active={step} onSelect={setStep} />
@@ -107,7 +110,7 @@ function ProductEditorInner({ product }: { product: Product }) {
   const empty = useEmptyGuard(product.id, step === 'fields')
 
   return (
-    <Frame step={step} setStep={setStep}
+    <Frame step={step} setStep={setStep} back="/reo/products"
       header={<Navbar badge={product.category} title={product.name}
         onRename={(name) => { updateProduct(product.id, { name }); setPassportProduct({ productName: name, displayName: name }); toast('Name updated') }}
         actions={<>
@@ -191,7 +194,7 @@ function TemplateEditorInner({ template }: { template: Template }) {
   )
 
   return (
-    <Frame step={step} setStep={setStep} banners={banners}
+    <Frame step={step} setStep={setStep} banners={banners} back="/cam/templates"
       header={<>
         <Navbar title={template.name} onRename={readOnly ? undefined : (name) => { updateTemplate(template.id, { name }); toast('Name updated') }} actions={actions} />
         <VersionBar template={template} version={version} latest={live?.n ?? null} onVersion={setViewing} onAssignTenant={() => setTenantOpen(true)} />

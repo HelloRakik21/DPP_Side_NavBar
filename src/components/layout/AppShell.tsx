@@ -1,3 +1,4 @@
+import { useRememberPanelPage } from '../../lib/backTo'
 import {
   ArrowDataTransferHorizontalIcon, Archive02Icon, DashboardSquare02Icon, Home01Icon, Layers01Icon, QrCodeIcon, Settings02Icon,
   UserAccountIcon, UserCircleIcon, UserGroupIcon, UserSettings01Icon, Wallet01Icon,
@@ -55,6 +56,7 @@ export function AppShell({ panel }: { panel: 'reo' | 'cam' }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const setPanel = useApp((s) => s.setPanel)
+  useRememberPanelPage()
   const other = panel === 'reo' ? 'cam' : 'reo'
   return (
     <div className="flex min-h-screen">

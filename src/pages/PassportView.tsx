@@ -1,3 +1,4 @@
+import { useBack } from '../lib/backTo'
 import { ArrowLeft02Icon } from '@hugeicons/core-free-icons'
 import { useEffect } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
@@ -12,6 +13,7 @@ import { usePassport } from '../features/passport/store'
 export function PassportView() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
+  const goBack = useBack('/reo/products')
   const product = useApp((s) => s.products.find((p) => p.id === id))
   const sections = useSchema(id)
   const { layout, product: data, setProduct } = usePassport()
@@ -27,7 +29,7 @@ export function PassportView() {
   return (
     <div className="min-h-screen bg-page">
       <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-surface px-4 py-3">
-        <Button variant="ghost" iconLeft={<Icon icon={ArrowLeft02Icon} size={20} />} onClick={() => navigate(-1)}>Back</Button>
+        <Button variant="ghost" iconLeft={<Icon icon={ArrowLeft02Icon} size={20} />} onClick={goBack}>Back</Button>
         <span className="text-sm font-medium text-ink">{product.name}</span>
         <span className="flex-1" />
         <Button variant="outline" onClick={() => navigate(`/reo/products/${id}?step=layout`)}>Edit layout</Button>
