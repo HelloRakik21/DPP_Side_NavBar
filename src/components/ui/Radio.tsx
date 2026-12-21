@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { cn } from '../../lib/cn'
+import { FieldLabel } from './Field'
 
 // Figma "Radio core": 16px circle, primary ring + dot when selected.
 export function RadioDot({ checked }: { checked: boolean }) {
@@ -50,5 +51,25 @@ export function RadioCard({ checked, onSelect, children }: { checked: boolean; o
       <span className="mt-0.5"><RadioDot checked={checked} /></span>
       {children}
     </button>
+  )
+}
+
+// Inline radio group with a label above (For DPP, Access control level, Granularity level).
+export function RadioRow<T extends string>({ name, label, value, options, onChange, required }: {
+  name: string; label: string; value: T; options: readonly T[]; onChange: (v: T) => void; required?: boolean
+}) {
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <FieldLabel required={required}>{label}</FieldLabel>
+      <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-x-5 gap-y-3">
+        {options.map((o) => (
+          <label key={o} className="flex cursor-pointer items-center gap-2">
+            <input type="radio" name={name} className="peer sr-only" checked={value === o} onChange={() => onChange(o)} />
+            <span className="rounded-full peer-focus-visible:outline-2 peer-focus-visible:outline-primary"><RadioDot checked={value === o} /></span>
+            <span className="text-sm leading-6 text-ink">{o}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   )
 }

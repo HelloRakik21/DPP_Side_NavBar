@@ -1,37 +1,36 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button, Input, Modal, Select, useToast } from '../components/ui'
-import { latestPublished, templateStatus, useApp } from '../features/app/store'
+import { Button, Input, Modal, RadioRow, Select, useToast } from '../components/ui'
+import { productVariants, useApp, type Granularity } from '../features/app/store'
 
-// "Create product": pick a published CAM template, name the product, then open the set-up flow.
+const levels = ['Item', 'Batch', 'Model'] as const
+
+// Live REO "Create product": product group variant, name, granularity level, then Save & Next opens the set-up flow.
 export function CreateProductModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const templates = useApp((s) => s.templates).filter((t) => templateStatus(t) === 'Published')
   const createProduct = useApp((s) => s.createProduct)
   const toast = useToast((s) => s.push)
   const navigate = useNavigate()
+  const [variant, setVariant] = useState('')
   const [name, setName] = useState('')
-  const [tpl, setTpl] = useState('')
-  const [touched, setTouched] = useState(false)
-  const done = () => { setName(''); setTpl(''); setTouched(false); onClose() }
+  const [level, setLevel] = useState<Granularity>('Item')
+  const ok = !!variant && !!name.trim()
+  const done = () => { setVariant(''); setName(''); setLevel('Item'); onClose() }
   const submit = () => {
-    setTouched(true)
-    if (!name.trim() || !tpl) return
-    const id = createProduct({ name: name.trim(), templateId: tpl })
-    toast('Product created')
+    if (!ok) return
+    const id = createProduct({ name: name.trim(), variant, granularity: level })
+    toast(`"${name.trim()}" has been created successfully.`)
     done()
     navigate(`/reo/products/${id}`)
   }
   return (
-    <Modal open={open} onClose={done} title="Create product" description="Register a new product and generate its Digital Product Passport."
-      footer={<><Button variant="outline" onClick={done}>Cancel</Button><Button variant="primary" onClick={submit}>Create product</Button></>}>
-      <div className="flex flex-col gap-4">
-        <Input label="Product name" required autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter product name"
-          error={touched && !name.trim() ? 'Product name is required' : undefined} onKeyDown={(e) => e.key === 'Enter' && submit()} />
-        <div className="flex flex-col gap-1">
-          <Select label="Template" value={tpl} onChange={setTpl} placeholder="Select a published template"
-            options={templates.map((t) => ({ value: t.id, label: `${t.name} · ${t.industry}${latestPublished(t) ? ` (v${latestPublished(t)!.n})` : ''}` }))} />
-          {touched && !tpl && <p className="text-sm text-error">Template is required</p>}
-        </div>
+    <Modal open={open} onClose={done} variant="stacked" width={540} title="Create product" description="Please provide product name and product group variant"
+      footer={<><Button variant="accent" disabled={!ok} onClick={submit}>Save &amp; Next</Button><Button variant="outline" onClick={done}>Cancel</Button></>}>
+      <div className="flex flex-col gap-5">
+        <Select label="Product group variant" required searchable searchPlaceholder="Search variant..." placeholder="Select group variant"
+          value={variant} onChange={setVariant} options={productVariants.map((v) => ({ value: v, label: v }))} />
+        <Input label="Product name" required value={name} maxLength={64} help="Max. 64 character" placeholder="e.g. Battery 101"
+          onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
+        <RadioRow name="granularity" label="Granularity level" value={level} options={levels} onChange={setLevel} />
       </div>
     </Modal>
   )

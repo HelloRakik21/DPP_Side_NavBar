@@ -31,7 +31,11 @@ export interface Template extends OwnerConfig {
 export interface Product extends OwnerConfig {
   id: string; name: string; category: string; templateId: string | null; createdAt: string
   status: 'Completed' | 'Draft'
+  granularity?: Granularity
 }
+export type Granularity = 'Item' | 'Batch' | 'Model'
+// Product group variants offered in REO "Create product" (live REO list).
+export const productVariants = ['Furniture', 'Living Room', 'test007', 'HF', 'Global Variant', 'ABC', 'CBS Furniture', 'New Sofa', 'QA-CLAUDE-1210-1856 Var', 'QA-CLAUDE-1211-LAY Var']
 export interface Phase { id: string; name: string; stages: { id: string; name: string; aspects: string[] }[] }
 export interface Passport { id: string; productId: string; productName: string; status: 'Published' | 'Draft'; warning?: boolean }
 
@@ -99,7 +103,7 @@ interface AppState {
   publishDraft: (id: string) => void
   bumpSchema: (id: string) => void
 
-  createProduct: (p: { name: string; templateId: string }) => string
+  createProduct: (p: { name: string; variant: string; granularity: Granularity }) => string
   updateProduct: (id: string, patch: Partial<Product>) => void
   setValue: (id: string, fieldId: string, value: string) => void
   deleteProduct: (id: string) => void
@@ -167,11 +171,13 @@ export const useApp = create<AppState>()(
       })),
       bumpSchema: (id) => set((s) => ({ templates: s.templates.map((t) => t.id !== id ? t : { ...t, versions: t.versions.map((v) => v.status === 'Draft' ? { ...v, schemaVersion: 5 } : v) }) })),
 
-      createProduct: ({ name, templateId }) => {
+      // The product takes its set-up from the latest published CAM template of that variant (or the first published one).
+      createProduct: ({ name, variant, granularity }) => {
         const id = newId('prd')
-        const tpl = get().templates.find((t) => t.id === templateId)
+        const published = get().templates.filter((t) => templateStatus(t) === 'Published')
+        const tpl = published.find((t) => t.variant === variant) ?? published[0]
         const product: Product = {
-          id, name, category: tpl?.industry ?? 'Furniture', templateId, createdAt: new Date().toISOString(), status: 'Draft',
+          id, name, category: variant, granularity, templateId: tpl?.id ?? null, createdAt: new Date().toISOString(), status: 'Draft',
           ...defaultConfig(), ...(tpl ? { idScheme: tpl.idScheme, vc: tpl.vc, lifecycle: tpl.lifecycle } : {}),
         }
         set((s) => ({ products: [product, ...s.products] }))

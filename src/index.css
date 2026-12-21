@@ -64,3 +64,19 @@ body {
 .page-in { animation: page-in 0.16s ease-out both; }
 .step-in { animation: step-in 0.18s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .page-in, .step-in { animation: none; } }
+
+/* Scrollbars (live REO dropdown style, used everywhere): ash-grey rounded thumb, light track,
+   small grey arrow buttons at both ends. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 9999px; border: 2px solid transparent; background-clip: padding-box; min-height: 32px; }
+::-webkit-scrollbar-thumb:hover { background: #a8a8a8; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-button:single-button { display: block; width: 10px; height: 12px; background-color: transparent; background-repeat: no-repeat; background-position: center; background-size: 7px 5px; }
+::-webkit-scrollbar-button:single-button:vertical:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 5'%3E%3Cpath d='M3.5 0 7 5H0z' fill='%23a3a3a3'/%3E%3C/svg%3E"); }
+::-webkit-scrollbar-button:single-button:vertical:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 5'%3E%3Cpath d='M0 0h7L3.5 5z' fill='%23a3a3a3'/%3E%3C/svg%3E"); }
+::-webkit-scrollbar-button:single-button:horizontal { width: 12px; height: 10px; background-size: 5px 7px; }
+::-webkit-scrollbar-button:single-button:horizontal:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 7'%3E%3Cpath d='M0 3.5 5 0v7z' fill='%23a3a3a3'/%3E%3C/svg%3E"); }
+::-webkit-scrollbar-button:single-button:horizontal:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 7'%3E%3Cpath d='M0 0l5 3.5L0 7z' fill='%23a3a3a3'/%3E%3C/svg%3E"); }
+::-webkit-scrollbar-button:single-button:hover { background-color: #f1f5f9; }
+@supports (-moz-appearance: none) { * { scrollbar-width: thin; scrollbar-color: #c1c1c1 transparent; } }

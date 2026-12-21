@@ -18,36 +18,52 @@ function useOutside(ref: React.RefObject<HTMLElement | null>, onOut: () => void)
 
 const panel = 'absolute left-0 right-0 top-full z-30 mt-1 overflow-hidden rounded-md border border-line bg-surface shadow-lg'
 
-// Figma single select ("Font"): field with arrow-down-01.
-export function Select({ label, value, options, onChange, placeholder = 'Select', required, disabled }: {
+// Figma single select ("Font"): field with arrow-down-01. `searchable` adds the live REO search row
+// ("Search variant..."); option rows are inset with a rounded grey hover, as in the live app.
+export function Select({ label, value, options, onChange, placeholder = 'Select', required, disabled, searchable, searchPlaceholder = 'Search...' }: {
   label?: string; value: string; options: SelectOption[]; onChange: (v: string) => void; placeholder?: string; required?: boolean; disabled?: boolean
+  searchable?: boolean; searchPlaceholder?: string
 }) {
   const [open, setOpen] = useState(false)
+  const [q, setQ] = useState('')
   const ref = useRef<HTMLDivElement>(null)
   const id = useId()
   useOutside(ref, () => setOpen(false))
   const current = options.find((o) => o.value === value)
+  const shown = searchable ? options.filter((o) => o.label.toLowerCase().includes(q.trim().toLowerCase())) : options
+  const pick = (v: string) => { onChange(v); setOpen(false) }
   return (
     <div ref={ref} className="relative flex w-full flex-col gap-2">
       {label && <FieldLabel htmlFor={id} required={required}>{label}</FieldLabel>}
-      <button id={id} type="button" aria-haspopup="listbox" aria-expanded={open} disabled={disabled} onClick={() => setOpen((o) => !o)}
+      <button id={id} type="button" aria-haspopup="listbox" aria-expanded={open} disabled={disabled} onClick={() => { setOpen((o) => !o); setQ('') }}
         className={cn(fieldBox, 'cursor-pointer text-left disabled:cursor-not-allowed disabled:opacity-60', open && 'border-primary ring-3 ring-primary/15')}>
         <span className={cn('flex-1 truncate', !current && 'text-muted')}>{current?.label ?? placeholder}</span>
         <motion.span animate={{ rotate: open ? 180 : 0 }} className="text-ink"><Icon icon={ArrowDown01Icon} /></motion.span>
       </button>
       <AnimatePresence>
         {open && (
-          <motion.ul role="listbox" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.14 }} className={cn(panel, 'max-h-64 overflow-auto py-1')}>
-            {options.map((o) => (
-              <li key={o.value} role="option" aria-selected={o.value === value}>
-                <button type="button" onClick={() => { onChange(o.value); setOpen(false) }}
-                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm leading-6 text-ink hover:bg-neutral-1">
-                  <span className="flex-1">{o.label}</span>
-                  {o.value === value && <Icon icon={Tick02Icon} className="text-primary" />}
-                </button>
-              </li>
-            ))}
-          </motion.ul>
+          <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.14 }} className={panel}>
+            {searchable && (
+              <div className="flex items-center gap-2 border-b border-line px-3 py-2">
+                <Icon icon={Search01Icon} className="text-muted-light" />
+                <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={searchPlaceholder} aria-label={searchPlaceholder}
+                  onKeyDown={(e) => { if (e.key === 'Enter' && shown[0]) pick(shown[0].value) }}
+                  className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted-light" />
+              </div>
+            )}
+            <ul role="listbox" className="max-h-64 overflow-auto p-1">
+              {shown.map((o) => (
+                <li key={o.value} role="option" aria-selected={o.value === value}>
+                  <button type="button" onClick={() => pick(o.value)}
+                    className={cn('flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm leading-6 text-ink hover:bg-[#f1f5f9]', o.value === value && 'bg-[#f1f5f9]')}>
+                    <span className="flex-1">{o.label}</span>
+                    {o.value === value && !searchable && <Icon icon={Tick02Icon} className="text-primary" />}
+                  </button>
+                </li>
+              ))}
+              {!shown.length && <li className="px-2 py-2 text-sm text-muted">No results</li>}
+            </ul>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
