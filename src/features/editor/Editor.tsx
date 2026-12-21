@@ -69,7 +69,7 @@ function Frame({ header, banners, step, setStep, back, children }: {
       <div className="flex flex-col gap-4 pt-4">
         {/* Icon + label are one static control, left-aligned with the step navigation; it returns to the page the editor was opened from. */}
         <div className="px-4">
-          <button type="button" onClick={goBack} className="flex w-fit items-center gap-2 rounded-md text-sm leading-6 text-ink focus-visible:outline-2 focus-visible:outline-primary">
+          <button type="button" onClick={goBack} className="flex w-fit items-center gap-2 rounded-md text-sm font-normal leading-6 text-[#64748b] focus-visible:outline-2 focus-visible:outline-primary">
             <Icon icon={ArrowLeft02Icon} size={24} />Back
           </button>
         </div>

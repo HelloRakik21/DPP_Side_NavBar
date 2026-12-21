@@ -34,7 +34,7 @@ Sources of truth: Figma file `AAvWmGwtgKcvfhldk6MFih` (DPP-Project) and Raka's s
 - Side nav: `SideNav` is driven by `reoNav` / `camNav` in `AppShell.tsx`, so a new page is a new config entry plus a route in `App.tsx`.
 - A parent item that has children only opens and closes its sub menu. The page changes only when a child is clicked.
 - The active item uses `#e1f1fe` with `#012d50` text.
-- Back on full-page screens (editors, passport view) is one static control: arrow icon + "Back", no hover motion. It is left-aligned with the content below it (e.g. the Field Configuration step box) and returns to the panel page the person came from (list or dashboard), never to the previous step. Use `useBack(fallback)` from `src/lib/backTo.ts`.
+- Back on full-page screens (editors, passport view) is one static control (Figma 101:63822): 24px arrow-left-02 + "Back" 14px regular, both slate-500 `#64748b`, 8px gap, no hover motion. It is left-aligned with the content below it (e.g. the Field Configuration step box) and returns to the panel page the person came from (list or dashboard), never to the previous step. Use `useBack(fallback)` from `src/lib/backTo.ts`.
 - Editor screens (product or template set-up) use `Navbar`, the Back button, `StepNav` on the left and the step body on the right (`features/editor/Editor.tsx`).
 
 ## Table block (always this exact pattern)
