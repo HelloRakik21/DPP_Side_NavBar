@@ -80,6 +80,8 @@ Modal and Drawer render in a portal on `<body>`. The dim overlay always covers t
 - **Tooltip**: `<Tooltip text="…">trigger</Tooltip>`. White card, `#e2e8f0` border, 8px radius, 12px medium centred text, arrow pointing at the trigger. It is rendered in a portal, wraps at 240px and stays inside the window. `InfoTip` is the dark (i) variant.
 - **Menu**: `Menu({ trigger, items, align, side })`. Sub menus open to the left when `align="end"`.
 
+- **Unsaved changes** (live REO, 2026-12-21): Back in an editor opens it only when something changed since the editor opened (`useUnsavedGuard` in `features/editor/UnsavedChanges.tsx`); otherwise Back leaves at once. `Modal variant="alert" closable footerRow width={448}`: 48px #ffe8c6 circle with orange warning icon, semibold title, ✕ top-right (thin dark box on hover), 1px dark border, two equal 40px buttons side by side. Discard = Button `dangerOutline` (#ea4949 border and text, #fef2f2 on hover) and restores the data; Save as draft = `accent` (pressed #0480e6) and keeps it. Reuse this for any "leave with unsaved changes" moment.
+
 ## Form controls
 
 Focus state (live REO): the grey `#e2e8f0` border stays, with a 2px white gap and a 2px `#259afb` ring outside it (`ring-2 ring-[#259afb] ring-offset-2`). Every Input, Select (when open), SearchInput, Textarea and RichText uses this. An error swaps the ring for red.
