@@ -112,6 +112,16 @@ Built from the live REO screenshots (`features/editor/Localisation.tsx`):
 - Rows are numbered continuously: SECTION > SUB-SECTION > field, with a small uppercase grey kind label, indented 16, 32 and 40px, on a `#f8fafc` left cell. The right cell holds an `Input` with "Localisation here".
 - The body scrolls inside the card. Translations are saved per owner and language in the store (`translations`).
 
+## Metadata tab (Field Configuration)
+
+Built from the live REO screenshots (`features/editor/Metadata.tsx`):
+- A centred card (max 768px): "Configure template metadata" / "You can change template name and metadata".
+- A two-column grid of searchable, clearable `Select`s with an `info` dot: Product ID, name*, description, slogan and image* field.
+- A divider, then **Identification**: Product identification*. Then **GS1 fields**: GTIN* next to a read-only "Product identification(For GS1)*" that mirrors the identification, light-blue chips with (x) for extra fields, and "+ Add more field", which opens a `SearchList`. Then **Passport header**: a disabled Schema version input.
+- Options are the schema's fields. A field picked in one select of a group is not offered in the others. Values are saved per owner in the store (`metadata`).
+
+Shared pieces added for it: `Select clearable` (blue (x) before the arrow), `Select info` / `FieldLabel info` (`InfoDot`: a small filled grey (i) with a tooltip), and `SearchList` (the dropdown panel, with the picked option listed first and a blue tick). A disabled `Input` gets a `#f8fafc` background. A required asterisk sits right after the label with no space ("Product name*").
+
 ## Checklist for every new ticket
 
 1. Find the Figma frame (DPP-Project only) or a screenshot of the live app.

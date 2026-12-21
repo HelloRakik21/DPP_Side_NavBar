@@ -33,6 +33,8 @@ export interface Product extends OwnerConfig {
   status: 'Completed' | 'Draft'
   granularity?: Granularity
 }
+// Template / product metadata (Field Configuration > Metadata). Each value is a field id from the schema.
+export interface Metadata { idField: string; nameField: string; descriptionField: string; sloganField: string; imageField: string; identification: string; gtin: string; gs1Extra: string[] }
 export type Granularity = 'Item' | 'Batch' | 'Model'
 // Product group variants offered in REO "Create product" (live REO list).
 export const productVariants = ['Furniture', 'Living Room', 'test007', 'HF', 'Global Variant', 'ABC', 'CBS Furniture', 'New Sofa', 'QA-CLAUDE-1210-1856 Var', 'QA-CLAUDE-1211-LAY Var']
@@ -95,6 +97,8 @@ interface AppState {
   schemas: Record<string, Section[]> // by template id or product id
   translations: Record<string, Record<string, Record<string, string>>> // owner > language > section/sub/field id > text
   setTranslation: (owner: string, lang: string, key: string, text: string) => void
+  metadata: Record<string, Partial<Metadata>> // by template or product id; values are field ids
+  setMetadata: (owner: string, patch: Partial<Metadata>) => void
   setPanel: (p: Panel) => void
 
   createTemplate: (t: { name: string; industry: string; variant: string }) => string
@@ -137,7 +141,7 @@ const mapSubs = (s: Section[], fn: (sub: SubSection) => SubSection) => s.map((se
 
 const initial = () => {
   const products = seedProducts()
-  return { panel: 'reo' as Panel, templates: seedTemplates(), products, passports: seedPassports(products), schemas: {} as Record<string, Section[]>, translations: {} as AppState['translations'] }
+  return { panel: 'reo' as Panel, templates: seedTemplates(), products, passports: seedPassports(products), schemas: {} as Record<string, Section[]>, translations: {} as AppState['translations'], metadata: {} as AppState['metadata'] }
 }
 
 export const useApp = create<AppState>()(
@@ -265,6 +269,7 @@ export const useApp = create<AppState>()(
         const o = s.translations[owner] ?? {}
         return { translations: { ...s.translations, [owner]: { ...o, [lang]: { ...(o[lang] ?? {}), [key]: text } } } }
       }),
+      setMetadata: (owner, patch) => set((s) => ({ metadata: { ...s.metadata, [owner]: { ...s.metadata[owner], ...patch } } })),
       reset: () => set(initial()),
     }),
     { name: 'dpp-app-v2' },

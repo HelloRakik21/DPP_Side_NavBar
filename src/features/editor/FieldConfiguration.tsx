@@ -13,6 +13,7 @@ import { useApp, useSchema } from '../app/store'
 import { useList } from '../app/useList'
 import { FieldDrawer } from './FieldDrawer'
 import { Localisation } from './Localisation'
+import { Metadata } from './Metadata'
 import { NameModal } from './NameModal'
 import { sectionIcon } from './sectionIcons'
 
@@ -246,7 +247,7 @@ export function FieldConfiguration({ owner, mode, readOnly = false }: { owner: s
       {tab === 'localisation' ? (
         <Localisation owner={owner} sections={sections} readOnly={readOnly} />
       ) : tab === 'metadata' ? (
-        <EmptyState title="No metadata added yet" text="Metadata describes this passport for search and exchange." />
+        <Metadata owner={owner} sections={sections} readOnly={readOnly} />
       ) : (
         <div className={cn('flex flex-col gap-4', mode === 'template' && 'rounded-lg border border-line bg-surface')}>
           {mode === 'template' && (
