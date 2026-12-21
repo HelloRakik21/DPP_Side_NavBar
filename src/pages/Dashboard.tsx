@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { panelUser } from '../components/layout/AppShell'
-import { Button, Card, DataTable, Donut, Icon, IconBadge, Input, Modal, Select, useToast, type IconSvg } from '../components/ui'
+import { Button, Card, DataTable, Donut, Icon, IconBadge, Input, Modal, Select, StatCard, useToast, type IconSvg } from '../components/ui'
 import { useApp } from '../features/app/store'
 import { CreateProductModal } from './CreateProductModal'
 import { passportColumns } from './Passports'
@@ -21,17 +21,7 @@ function ActionCard({ icon, title, text, action }: { icon: IconSvg; title: strin
   )
 }
 
-function StatCard({ icon, label, value }: { icon: IconSvg; label: string; value: number }) {
-  return (
-    <div className="flex flex-1 items-center gap-6 rounded-lg border border-line bg-surface p-4 shadow-sm">
-      <span className="grid size-12 place-items-center rounded-full bg-[#f2f9ff] text-[#259afb]"><Icon icon={icon} size={24} strokeWidth={2} /></span>
-      <div className="flex flex-col gap-1">
-        <p className="text-sm text-ink">{label}</p>
-        <motion.p key={value} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="text-2xl font-semibold text-heading">{value}</motion.p>
-      </div>
-    </div>
-  )
-}
+const statIcon = (icon: IconSvg) => <span className="grid size-12 place-items-center rounded-full bg-[#f2f9ff] text-[#259afb]"><Icon icon={icon} size={24} strokeWidth={2} /></span>
 
 function InviteModal({ kind, onClose }: { kind: 'user' | 'actor' | null; onClose: () => void }) {
   const toast = useToast((s) => s.push)
@@ -88,9 +78,9 @@ export function DashboardPage() {
 
       <h2 className="text-lg font-medium text-heading">Analytics</h2>
       <div className="flex gap-4">
-        <StatCard icon={Passport01Icon} label="Total Passport" value={passports.length} />
-        <StatCard icon={Globe02Icon} label="Published" value={published} />
-        <StatCard icon={Note01Icon} label="Draft" value={passports.length - published} />
+        <StatCard icon={statIcon(Passport01Icon)} label="Total Passport" value={passports.length} />
+        <StatCard icon={statIcon(Globe02Icon)} label="Published" value={published} />
+        <StatCard icon={statIcon(Note01Icon)} label="Draft" value={passports.length - published} />
       </div>
       <div className="grid grid-cols-2 gap-4">
         {[

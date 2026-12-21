@@ -80,3 +80,18 @@ export function blankClick(fn: () => void) {
     fn()
   }
 }
+
+// Stat card (REO dashboard, Localisation): round icon, label, big number. `valueClass` colours the number.
+export function StatCard({ icon, label, value, valueClass = 'text-heading', gap = 'gap-6' }: {
+  icon: React.ReactNode; label: string; value: React.ReactNode; valueClass?: string; gap?: string
+}) {
+  return (
+    <div className={cn('flex flex-1 items-center rounded-lg border border-line bg-surface p-4 shadow-sm', gap)}>
+      {icon}
+      <div className="flex flex-col gap-1">
+        <p className="text-sm text-ink">{label}</p>
+        <motion.p key={String(value)} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className={cn('text-2xl font-semibold leading-8', valueClass)}>{value}</motion.p>
+      </div>
+    </div>
+  )
+}

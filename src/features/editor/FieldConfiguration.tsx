@@ -12,6 +12,7 @@ import { newId, type FieldDef, type Section, type SubSection } from '../app/sche
 import { useApp, useSchema } from '../app/store'
 import { useList } from '../app/useList'
 import { FieldDrawer } from './FieldDrawer'
+import { Localisation } from './Localisation'
 import { NameModal } from './NameModal'
 import { sectionIcon } from './sectionIcons'
 
@@ -242,8 +243,10 @@ export function FieldConfiguration({ owner, mode, readOnly = false }: { owner: s
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4">
       <Tabs className="self-center" tabs={tabs} value={tab} onChange={setTab} />
-      {tab !== 'data' ? (
-        <EmptyState title={tab === 'metadata' ? 'No metadata added yet' : 'No translations added yet'} text={tab === 'metadata' ? 'Metadata describes this passport for search and exchange.' : 'Add a language to translate the field labels shown on the passport.'} />
+      {tab === 'localisation' ? (
+        <Localisation owner={owner} sections={sections} readOnly={readOnly} />
+      ) : tab === 'metadata' ? (
+        <EmptyState title="No metadata added yet" text="Metadata describes this passport for search and exchange." />
       ) : (
         <div className={cn('flex flex-col gap-4', mode === 'template' && 'rounded-lg border border-line bg-surface')}>
           {mode === 'template' && (

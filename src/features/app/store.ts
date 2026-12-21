@@ -93,6 +93,8 @@ interface AppState {
   products: Product[]
   passports: Passport[]
   schemas: Record<string, Section[]> // by template id or product id
+  translations: Record<string, Record<string, Record<string, string>>> // owner > language > section/sub/field id > text
+  setTranslation: (owner: string, lang: string, key: string, text: string) => void
   setPanel: (p: Panel) => void
 
   createTemplate: (t: { name: string; industry: string; variant: string }) => string
@@ -135,7 +137,7 @@ const mapSubs = (s: Section[], fn: (sub: SubSection) => SubSection) => s.map((se
 
 const initial = () => {
   const products = seedProducts()
-  return { panel: 'reo' as Panel, templates: seedTemplates(), products, passports: seedPassports(products), schemas: {} as Record<string, Section[]> }
+  return { panel: 'reo' as Panel, templates: seedTemplates(), products, passports: seedPassports(products), schemas: {} as Record<string, Section[]>, translations: {} as AppState['translations'] }
 }
 
 export const useApp = create<AppState>()(
@@ -259,6 +261,10 @@ export const useApp = create<AppState>()(
         get().saveField(owner, sub.id, field)
         return sub.id
       },
+      setTranslation: (owner, lang, key, text) => set((s) => {
+        const o = s.translations[owner] ?? {}
+        return { translations: { ...s.translations, [owner]: { ...o, [lang]: { ...(o[lang] ?? {}), [key]: text } } } }
+      }),
       reset: () => set(initial()),
     }),
     { name: 'dpp-app-v2' },

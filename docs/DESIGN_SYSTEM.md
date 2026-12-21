@@ -100,6 +100,15 @@ Modal and Drawer render in a portal on `<body>`. The dim overlay always covers t
 - The chevron or a header click toggles the card, and only one card is open at a time. Move opens a searchable list of sections.
 - On Next, sub-sections with no fields trigger the "Empty sub-sections warning".
 
+## Localisation tab (Field Configuration)
+
+Built from the live REO screenshots (`features/editor/Localisation.tsx`):
+- Four `StatCard`s on top: Total labels (sections + sub-sections + fields), Total languages, Completed translations (green number) and Errors (red number, a translation over 64 characters).
+- A card with `SearchInput icon` "Search field name" and an "Auto translate all" outline button (disabled, as in the live app).
+- A two-column table. The header is `#f1f5f9` with "Label name" on the left. On the right are "Target language", a language `Select` and a progress bar with "n% (done/total)".
+- Rows are numbered continuously: SECTION > SUB-SECTION > field, with a small uppercase grey kind label, indented 16, 32 and 40px, on a `#f8fafc` left cell. The right cell holds an `Input` with "Localisation here".
+- The body scrolls inside the card. Translations are saved per owner and language in the store (`translations`).
+
 ## Checklist for every new ticket
 
 1. Find the Figma frame (DPP-Project only) or a screenshot of the live app.
