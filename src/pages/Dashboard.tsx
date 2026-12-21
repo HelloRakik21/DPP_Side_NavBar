@@ -10,14 +10,14 @@ import { passportColumns } from './Passports'
 
 function ActionCard({ icon, title, text, action }: { icon: IconSvg; title: string; text: string; action: React.ReactNode }) {
   return (
-    <motion.div whileHover={{ y: -2 }} className="flex flex-1 gap-3 rounded-lg border border-line bg-surface p-4 shadow-sm">
+    <div className="flex flex-1 gap-3 rounded-lg border border-line bg-surface p-4 shadow-sm">
       <IconBadge icon={icon} size={48} tone="plain" />
       <div className="flex flex-1 flex-col items-start gap-2">
         <h2 className="text-lg font-medium leading-7 text-heading">{title}</h2>
         <p className="text-sm leading-5 text-muted-dark">{text}</p>
         <div className="mt-auto pt-4">{action}</div>
       </div>
-    </motion.div>
+    </div>
   )
 }
 
