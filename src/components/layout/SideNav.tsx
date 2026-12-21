@@ -1,7 +1,7 @@
 import { ArrowDown01Icon, ArrowRight01Icon, ArrowDataTransferHorizontalIcon, UserIcon } from '@hugeicons/core-free-icons'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { cn } from '../../lib/cn'
 import { Avatar, Icon, Menu, type IconSvg, type MenuItem } from '../ui'
 import { DppLogo } from './DppLogo'
@@ -13,7 +13,6 @@ const itemCls = 'relative flex min-h-10 w-full items-center rounded-md px-3 py-2
 
 function Item({ item, depth = 0 }: { item: NavItem; depth?: number }) {
   const { pathname } = useLocation()
-  const navigate = useNavigate()
   const childActive = !!item.children?.some((c) => c.to && pathname.startsWith(c.to))
   const [open, setOpen] = useState(childActive)
   useEffect(() => { if (childActive) setOpen(true) }, [childActive])
@@ -27,10 +26,11 @@ function Item({ item, depth = 0 }: { item: NavItem; depth?: number }) {
       )}
     </>
   )
+  // A parent with children only opens/closes its sub menu; the page changes when a child is picked.
   if (item.children) {
     return (
       <div className="flex flex-col gap-1">
-        <button type="button" aria-expanded={open} onClick={() => { if (!open && !childActive && item.children?.[0]?.to) navigate(item.children[0].to); setOpen((o) => !o) }} className={cn(itemCls, 'hover:bg-neutral-1')}>{inner(false)}</button>
+        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={cn(itemCls, 'hover:bg-neutral-1')}>{inner(false)}</button>
         <AnimatePresence initial={false}>
           {open && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.18 }}
